@@ -33,3 +33,11 @@ You can install the required libraries using pip:
 
 ```bash
 pip install yfinance pandas matplotlib
+
+##Instructions for the webpage
+###warning :
+ only Stocks listed in the US are valid
+  The last Closing price is used for the record
+        
+###
+ You can also download the dataset for each indicator in a CSV file.
