@@ -56,31 +56,31 @@
         <!-- Input Section -->
         <div class="bg-gray-800 p-6 rounded-2xl shadow-lg mb-8 max-w-5xl mx-auto border border-gray-700">
              <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div>
-                    <label for="ticker" class="block text-sm font-medium text-gray-300 mb-1">Ticker Symbol</label>
-                    <input type="text" id="ticker" value="AAPL" class="dark-input block w-full rounded-md shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2.5">
-                </div>
-                <div>
-                    <label for="startDate" class="block text-sm font-medium text-gray-300 mb-1">Start Date</label>
-                    <input type="date" id="startDate" value="2021-01-01" class="dark-input block w-full rounded-md shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2.5">
-                </div>
-                <div>
-                    <label for="endDate" class="block text-sm font-medium text-gray-300 mb-1">End Date</label>
-                    <input type="date" id="endDate" class="dark-input block w-full rounded-md shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2.5">
-                </div>
-            </div>
-            <fieldset class="mt-6">
-                <legend class="block text-sm font-medium text-gray-300 mb-2">Technical Indicators</legend>
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                    <div class="relative flex items-start"><div class="flex h-5 items-center"><input id="ma-checkbox" value="ma" type="checkbox" class="indicator-checkbox h-4 w-4 rounded border-gray-500 bg-gray-700 text-indigo-600 focus:ring-indigo-500" checked></div><div class="ml-3 text-sm"><label for="ma-checkbox" class="font-medium text-gray-300">Moving Averages</label></div></div>
-                    <div class="relative flex items-start"><div class="flex h-5 items-center"><input id="volatility-checkbox" value="volatility" type="checkbox" class="indicator-checkbox h-4 w-4 rounded border-gray-500 bg-gray-700 text-indigo-600 focus:ring-indigo-500" checked></div><div class="ml-3 text-sm"><label for="volatility-checkbox" class="font-medium text-gray-300">Volatility</label></div></div>
-                    <div class="relative flex items-start"><div class="flex h-5 items-center"><input id="volume-checkbox" value="volume" type="checkbox" class="indicator-checkbox h-4 w-4 rounded border-gray-500 bg-gray-700 text-indigo-600 focus:ring-indigo-500"></div><div class="ml-3 text-sm"><label for="volume-checkbox" class="font-medium text-gray-300">Volume</label></div></div>
-                    <div class="relative flex items-start"><div class="flex h-5 items-center"><input id="stochastic-checkbox" value="stochastic" type="checkbox" class="indicator-checkbox h-4 w-4 rounded border-gray-500 bg-gray-700 text-indigo-600 focus:ring-indigo-500"></div><div class="ml-3 text-sm"><label for="stochastic-checkbox" class="font-medium text-gray-300">Stochastic</label></div></div>
-                </div>
-            </fieldset>
-            <button id="fetchButton" class="mt-6 w-full flex justify-center items-center bg-indigo-600 text-white font-semibold py-3 px-4 rounded-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition duration-150 ease-in-out disabled:opacity-50">
-                <span id="button-text">Analyze Stock</span><svg id="loading-spinner" class="animate-spin -ml-1 mr-3 h-5 w-5 text-white hidden" xmlns="http://www.w.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
-            </button>
+                 <div>
+                     <label for="ticker" class="block text-sm font-medium text-gray-300 mb-1">Ticker Symbol</label>
+                     <input type="text" id="ticker" value="AAPL" class="dark-input block w-full rounded-md shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2.5">
+                 </div>
+                 <div>
+                     <label for="startDate" class="block text-sm font-medium text-gray-300 mb-1">Start Date</label>
+                     <input type="date" id="startDate" value="2021-01-01" class="dark-input block w-full rounded-md shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2.5">
+                 </div>
+                 <div>
+                     <label for="endDate" class="block text-sm font-medium text-gray-300 mb-1">End Date</label>
+                     <input type="date" id="endDate" class="dark-input block w-full rounded-md shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2.5">
+                 </div>
+             </div>
+             <fieldset class="mt-6">
+                 <legend class="block text-sm font-medium text-gray-300 mb-2">Technical Indicators</legend>
+                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                     <div class="relative flex items-start"><div class="flex h-5 items-center"><input id="ma-checkbox" value="ma" type="checkbox" class="indicator-checkbox h-4 w-4 rounded border-gray-500 bg-gray-700 text-indigo-600 focus:ring-indigo-500" checked></div><div class="ml-3 text-sm"><label for="ma-checkbox" class="font-medium text-gray-300">Moving Averages</label></div></div>
+                     <div class="relative flex items-start"><div class="flex h-5 items-center"><input id="volatility-checkbox" value="volatility" type="checkbox" class="indicator-checkbox h-4 w-4 rounded border-gray-500 bg-gray-700 text-indigo-600 focus:ring-indigo-500" checked></div><div class="ml-3 text-sm"><label for="volatility-checkbox" class="font-medium text-gray-300">Volatility</label></div></div>
+                     <div class="relative flex items-start"><div class="flex h-5 items-center"><input id="volume-checkbox" value="volume" type="checkbox" class="indicator-checkbox h-4 w-4 rounded border-gray-500 bg-gray-700 text-indigo-600 focus:ring-indigo-500"></div><div class="ml-3 text-sm"><label for="volume-checkbox" class="font-medium text-gray-300">Volume</label></div></div>
+                     <div class="relative flex items-start"><div class="flex h-5 items-center"><input id="stochastic-checkbox" value="stochastic" type="checkbox" class="indicator-checkbox h-4 w-4 rounded border-gray-500 bg-gray-700 text-indigo-600 focus:ring-indigo-500"></div><div class="ml-3 text-sm"><label for="stochastic-checkbox" class="font-medium text-gray-300">Stochastic</label></div></div>
+                 </div>
+             </fieldset>
+             <button id="fetchButton" class="mt-6 w-full flex justify-center items-center bg-indigo-600 text-white font-semibold py-3 px-4 rounded-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition duration-150 ease-in-out disabled:opacity-50">
+                 <span id="button-text">Analyze Stock</span><svg id="loading-spinner" class="animate-spin -ml-1 mr-3 h-5 w-5 text-white hidden" xmlns="http://www.w.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+             </button>
         </div>
 
         <!-- Status & Results Section -->
@@ -89,10 +89,10 @@
             <div id="ratiosContainer" class="hidden">
                  <h2 class="text-3xl font-bold text-center mb-6 text-gray-100">Fundamental Ratios</h2>
                  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                    <div class="bg-gray-800 p-6 rounded-xl shadow-md border border-gray-700 ratio-card"><h3 class="text-sm font-medium text-indigo-400">Current Ratio</h3><p id="current-ratio" class="mt-1 text-3xl font-semibold text-gray-100">N/A</p><p class="text-sm text-gray-400 mt-1">Measures liquidity</p></div>
-                    <div class="bg-gray-800 p-6 rounded-xl shadow-md border border-gray-700 ratio-card"><h3 class="text-sm font-medium text-indigo-400">Cash Ratio</h3><p id="cash-ratio" class="mt-1 text-3xl font-semibold text-gray-100">N/A</p><p class="text-sm text-gray-400 mt-1">Strict liquidity measure</p></div>
-                   
-                    <div class="bg-gray-800 p-6 rounded-xl shadow-md border border-gray-700 ratio-card"><h3 class="text-sm font-medium text-indigo-400">Debt to Asset</h3><p id="debt-asset-ratio" class="mt-1 text-3xl font-semibold text-gray-100">N/A</p><p class="text-sm text-gray-400 mt-1">Company's leverage</p></div>
+                     <div class="bg-gray-800 p-6 rounded-xl shadow-md border border-gray-700 ratio-card"><h3 class="text-sm font-medium text-indigo-400">Current Ratio</h3><p id="current-ratio" class="mt-1 text-3xl font-semibold text-gray-100">N/A</p><p class="text-sm text-gray-400 mt-1">Measures liquidity</p></div>
+                     <div class="bg-gray-800 p-6 rounded-xl shadow-md border border-gray-700 ratio-card"><h3 class="text-sm font-medium text-indigo-400">Cash Ratio</h3><p id="cash-ratio" class="mt-1 text-3xl font-semibold text-gray-100">N/A</p><p class="text-sm text-gray-400 mt-1">Strict liquidity measure</p></div>
+                      <div class="bg-gray-800 p-6 rounded-xl shadow-md border border-gray-700 ratio-card"><h3 class="text-sm font-medium text-indigo-400">Debt to Equity</h3><p id="debt-equity-ratio" class="mt-1 text-3xl font-semibold text-gray-100">N/A</p><p class="text-sm text-gray-400 mt-1">Measures leverage</p></div>
+                     <div class="bg-gray-800 p-6 rounded-xl shadow-md border border-gray-700 ratio-card"><h3 class="text-sm font-medium text-indigo-400">Debt to Asset</h3><p id="debt-asset-ratio" class="mt-1 text-3xl font-semibold text-gray-100">N/A</p><p class="text-sm text-gray-400 mt-1">Company's leverage</p></div>
                  </div>
             </div>
             
@@ -112,6 +112,10 @@
 
         // --- CSV Download Helper ---
         function downloadCSV(data, filename) {
+            if (!data || data.length === 0) {
+                console.error("No data available to download.");
+                return;
+            }
             const header = Object.keys(data[0]).join(',');
             const rows = data.map(row => Object.values(row).join(','));
             const csvContent = "data:text/csv;charset=utf-8," + [header, ...rows].join('\n');
@@ -150,7 +154,7 @@
             const ticker = tickerInput.value.trim().toUpperCase();
             const startDate = startDateInput.value;
             const endDate = endDateInput.value;
-            const apiKey = 'V3A08KY342LEPJ1M';
+            const apiKey = 'V3A08KY342LEPJ1M'; // Note: It's better to use a backend to hide API keys
             const selectedIndicators = [...document.querySelectorAll('.indicator-checkbox')].filter(cb => cb.checked).map(cb => cb.value);
 
             if (!ticker || !startDate || !endDate) { statusDiv.innerHTML = `<p class="text-red-500 font-medium">Please fill in all fields.</p>`; return; }
@@ -161,12 +165,12 @@
             ratiosContainer.classList.add('hidden');
 
             try {
-                const [timeSeriesRes, balanceSheetRes, overviewRes] = await Promise.all([
+                const [timeSeriesRes, balanceSheetRes] = await Promise.all([
                     fetch(`https://www.alphavantage.co/query?function=TIME_SERIES_DAILY&symbol=${ticker}&outputsize=full&apikey=${apiKey}`),
-                    fetch(`https://www.alphavantage.co/query?function=BALANCE_SHEET&symbol=${ticker}&apikey=${apiKey}`),
-                    fetch(`https://www.alphavantage.co/query?function=OVERVIEW&symbol=${ticker}&apikey=${apiKey}`)
+                    fetch(`https://www.alphavantage.co/query?function=BALANCE_SHEET&symbol=${ticker}&apikey=${apiKey}`)
                 ]);
-                const timeSeriesData = await timeSeriesRes.json(); const balanceSheetData = await balanceSheetRes.json(); const overviewData = await overviewRes.json();
+                const timeSeriesData = await timeSeriesRes.json(); 
+                const balanceSheetData = await balanceSheetRes.json();
 
                 if (timeSeriesData["Error Message"] || !timeSeriesData["Time Series (Daily)"]) { throw new Error(timeSeriesData["Note"] || timeSeriesData["Error Message"] || `Could not retrieve time series data for ${ticker}.`); }
                 const allData = Object.entries(timeSeriesData["Time Series (Daily)"]).map(([date, values]) => ({ date, close: parseFloat(values["4. close"]), high: parseFloat(values["2. high"]), low: parseFloat(values["3. low"]), volume: parseInt(values["5. volume"]) })).filter(item => item.date >= startDate && item.date <= endDate).sort((a, b) => new Date(a.date) - new Date(b.date));
@@ -187,27 +191,54 @@
                 chartDataStore.volume = labels.map((label, i) => ({ Date: label, Volume: indicators.volume?.[i] || 'N/A' }));
                 chartDataStore.stochastic = labels.map((label, i) => ({ Date: label, K: indicators.stochastic?.k[i]?.toFixed(2) || 'N/A', D: indicators.stochastic?.d[i]?.toFixed(2) || 'N/A' }));
 
-                const latestBalanceSheet = balanceSheetData.quarterlyReports?.[0]; const ratios = {};
+                // --- CORRECTED RATIO CALCULATION BLOCK ---
+                const latestBalanceSheet = balanceSheetData.quarterlyReports?.[0]; 
+                const ratios = {};
                 if(latestBalanceSheet) {
-                    const currentAssets = parseFloat(latestBalanceSheet.totalCurrentAssets), currentLiabilities = parseFloat(latestBalanceSheet.totalCurrentLiabilities), cash = parseFloat(latestBalanceSheet.cashAndCashEquivalentsAtCarryingValue), totalLiabilities = parseFloat(latestBalanceSheet.totalLiabilities), totalAssets = parseFloat(latestBalanceSheet.totalAssets);
-                    if (currentLiabilities > 0) { ratios.currentRatio = (currentAssets / currentLiabilities).toFixed(2); ratios.cashRatio = (cash / currentLiabilities).toFixed(2); }
-                    if (totalAssets > 0) { ratios.debtToAsset = (totalLiabilities / totalAssets).toFixed(2); }
-                }
-                ratios.debtToEquity = parseFloat(overviewData.DebtToEquityRatio) ? parseFloat(overviewData.DebtToEquityRatio).toFixed(2) : 'N/A';
+                    const currentAssets = parseFloat(latestBalanceSheet.totalCurrentAssets);
+                    const currentLiabilities = parseFloat(latestBalanceSheet.totalCurrentLiabilities);
+                    const cash = parseFloat(latestBalanceSheet.cashAndCashEquivalentsAtCarryingValue);
+                    const totalLiabilities = parseFloat(latestBalanceSheet.totalLiabilities);
+                    const totalAssets = parseFloat(latestBalanceSheet.totalAssets);
+                    const totalShareholderEquity = parseFloat(latestBalanceSheet.totalShareholderEquity);
 
-                statusDiv.innerHTML = ''; renderRatios(ratios); renderCharts(ticker, labels, closePrices, indicators, selectedIndicators);
+                    if (currentLiabilities > 0) {
+                        ratios.currentRatio = (currentAssets / currentLiabilities).toFixed(2);
+                        ratios.cashRatio = (cash / currentLiabilities).toFixed(2);
+                    }
+                    if (totalAssets > 0) {
+                        ratios.debtToAsset = (totalLiabilities / totalAssets).toFixed(2);
+                    }
+                    if (totalShareholderEquity > 0) {
+                        ratios.debtToEquity = (totalLiabilities / totalShareholderEquity).toFixed(2);
+                    }
+                }
+
+                statusDiv.innerHTML = ''; 
+                renderRatios(ratios); 
+                renderCharts(ticker, labels, closePrices, indicators, selectedIndicators);
             } catch (error) { statusDiv.innerHTML = `<p class="text-red-400 font-medium">Error: ${error.message}</p>`; console.error("Analysis Error:", error); } 
             finally { buttonText.classList.remove('hidden'); loadingSpinner.classList.add('hidden'); fetchButton.disabled = false; }
         }
         
         function renderRatios(ratios) {
-            document.getElementById('current-ratio').textContent = ratios.currentRatio || 'N/A'; document.getElementById('cash-ratio').textContent = ratios.cashRatio || 'N/A'; document.getElementById('debt-equity-ratio').textContent = ratios.debtToEquity || 'N/A'; document.getElementById('debt-asset-ratio').textContent = ratios.debtToAsset || 'N/A';
+            document.getElementById('current-ratio').textContent = ratios.currentRatio || 'N/A'; 
+            document.getElementById('cash-ratio').textContent = ratios.cashRatio || 'N/A'; 
+            document.getElementById('debt-equity-ratio').textContent = ratios.debtToEquity || 'N/A'; 
+            document.getElementById('debt-asset-ratio').textContent = ratios.debtToAsset || 'N/A';
             ratiosContainer.classList.remove('hidden');
         }
 
         function renderCharts(ticker, labels, closePrices, indicators, selectedIndicators) {
             Object.values(chartInstances).forEach(chart => chart.destroy()); chartInstances = {};
-            const createChart = (id, config) => { chartContainers[id.replace('Chart', '')].classList.remove('hidden'); const ctx = document.getElementById(id).getContext('2d'); chartInstances[id] = new Chart(ctx, config); };
+            const createChart = (id, config) => { 
+                const containerId = id.replace('Chart', '');
+                if (chartContainers[containerId]) {
+                    chartContainers[containerId].classList.remove('hidden'); 
+                    const ctx = document.getElementById(id).getContext('2d'); 
+                    chartInstances[id] = new Chart(ctx, config); 
+                }
+            };
             const commonXAxis = { type: 'time', time: { unit: 'month' }, title: { display: false }, ticks: { color: '#9ca3af' }, grid: { color: '#4b5563' } };
             const commonYAxis = (title) => ({ title: { display: true, text: title, color: '#d1d5db' }, ticks: { color: '#9ca3af' }, grid: { color: '#4b5563' } });
 
@@ -220,7 +251,8 @@
         }
         fetchButton.addEventListener('click', analyzeStock);
         tickerInput.addEventListener('keyup', e => { if (e.key === 'Enter') analyzeStock(); });
+        // Automatically run analysis for the default ticker on page load
+        window.addEventListener('load', analyzeStock);
     </script>
 </body>
 </html>
-
