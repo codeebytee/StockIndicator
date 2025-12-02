@@ -4,255 +4,496 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Stock Analysis Dashboard</title>
-    <!-- Tailwind CSS for styling -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Chart.js for interactive charts -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
-    <!-- Custom Font -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        body {
-            font-family: 'Inter', sans-serif;
-        }
-        .chart-container {
-            position: relative;
-            height: 55vh;
-            width: 100%;
-        }
-        .indicator-checkbox:checked {
-            background-color: #4f46e5;
-            border-color: #4f46e5;
-        }
-        .ratio-card {
-            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
-        }
-        .ratio-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.2), 0 4px 6px -4px rgb(0 0 0 / 0.2);
-        }
-        /* Dark mode styles for input fields */
-        .dark-input {
-            background-color: #374151; /* gray-700 */
-            border-color: #4b5563; /* gray-600 */
-            color: #d1d5db; /* gray-300 */
-        }
-        .dark-input:focus {
-            --tw-ring-color: #4f46e5; /* indigo-600 */
-            border-color: #4f46e5;
-        }
+        body { font-family: 'Inter', sans-serif; }
+        .chart-container { position: relative; height: 50vh; width: 100%; }
+        .dark-input { background-color: #374151; border-color: #4b5563; color: #d1d5db; }
+        .dark-input:focus { --tw-ring-color: #4f46e5; border-color: #4f46e5; outline: none; ring: 2px; }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #1f2937; }
+        ::-webkit-scrollbar-thumb { background: #4b5563; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #6b7280; }
     </style>
 </head>
-<body class="bg-gray-900 text-gray-300">
+<body class="bg-gray-900 text-gray-300 min-h-screen flex flex-col">
 
-    <div class="container mx-auto p-4 md:p-6 lg:p-8">
-        <header class="text-center mb-10">
-            <h1 class="text-4xl md:text-5xl font-bold text-gray-100">Stock Analysis Dashboard</h1>
-            <p class="text-gray-400 mt-2 text-lg">Visualize market data and fundamental ratios with ease.</p>
+    <div class="container mx-auto p-4 md:p-6 lg:p-8 flex-grow">
+        <header class="text-center mb-8">
+            <h1 class="text-3xl md:text-5xl font-bold text-gray-100 tracking-tight">Market<span class="text-indigo-500">Vision</span></h1>
+            <p class="text-gray-400 mt-2 text-lg">Professional Stock Analysis & Visualization</p>
         </header>
 
         <!-- Input Section -->
-        <div class="bg-gray-800 p-6 rounded-2xl shadow-lg mb-8 max-w-5xl mx-auto border border-gray-700">
-             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                 <div>
+        <div class="bg-gray-800 p-6 rounded-2xl shadow-xl mb-8 max-w-6xl mx-auto border border-gray-700">
+             <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                 <div class="col-span-1">
                      <label for="ticker" class="block text-sm font-medium text-gray-300 mb-1">Ticker Symbol</label>
-                     <input type="text" id="ticker" value="AAPL" class="dark-input block w-full rounded-md shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2.5">
+                     <input type="text" id="ticker" value="IBM" class="dark-input block w-full rounded-md shadow-sm p-2.5 font-mono uppercase" placeholder="e.g. IBM">
                  </div>
-                 <div>
+                 <div class="col-span-1">
+                     <label for="currency" class="block text-sm font-medium text-gray-300 mb-1">Currency</label>
+                     <select id="currency" class="dark-input block w-full rounded-md shadow-sm p-2.5">
+                         <option value="USD">USD ($)</option>
+                         <option value="EUR">EUR (€)</option>
+                     </select>
+                 </div>
+                 <div class="col-span-1">
                      <label for="startDate" class="block text-sm font-medium text-gray-300 mb-1">Start Date</label>
-                     <input type="date" id="startDate" value="2021-01-01" class="dark-input block w-full rounded-md shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2.5">
+                     <input type="date" id="startDate" class="dark-input block w-full rounded-md shadow-sm p-2.5">
                  </div>
-                 <div>
+                 <div class="col-span-1">
                      <label for="endDate" class="block text-sm font-medium text-gray-300 mb-1">End Date</label>
-                     <input type="date" id="endDate" class="dark-input block w-full rounded-md shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2.5">
+                     <input type="date" id="endDate" class="dark-input block w-full rounded-md shadow-sm p-2.5">
                  </div>
              </div>
-             <fieldset class="mt-6">
-                 <legend class="block text-sm font-medium text-gray-300 mb-2">Technical Indicators</legend>
-                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                     <div class="relative flex items-start"><div class="flex h-5 items-center"><input id="ma-checkbox" value="ma" type="checkbox" class="indicator-checkbox h-4 w-4 rounded border-gray-500 bg-gray-700 text-indigo-600 focus:ring-indigo-500" checked></div><div class="ml-3 text-sm"><label for="ma-checkbox" class="font-medium text-gray-300">Moving Averages</label></div></div>
-                     <div class="relative flex items-start"><div class="flex h-5 items-center"><input id="volatility-checkbox" value="volatility" type="checkbox" class="indicator-checkbox h-4 w-4 rounded border-gray-500 bg-gray-700 text-indigo-600 focus:ring-indigo-500" checked></div><div class="ml-3 text-sm"><label for="volatility-checkbox" class="font-medium text-gray-300">Volatility</label></div></div>
-                     <div class="relative flex items-start"><div class="flex h-5 items-center"><input id="volume-checkbox" value="volume" type="checkbox" class="indicator-checkbox h-4 w-4 rounded border-gray-500 bg-gray-700 text-indigo-600 focus:ring-indigo-500"></div><div class="ml-3 text-sm"><label for="volume-checkbox" class="font-medium text-gray-300">Volume</label></div></div>
-                     <div class="relative flex items-start"><div class="flex h-5 items-center"><input id="stochastic-checkbox" value="stochastic" type="checkbox" class="indicator-checkbox h-4 w-4 rounded border-gray-500 bg-gray-700 text-indigo-600 focus:ring-indigo-500"></div><div class="ml-3 text-sm"><label for="stochastic-checkbox" class="font-medium text-gray-300">Stochastic</label></div></div>
+             
+             <div class="mt-6 border-t border-gray-700 pt-4">
+                 <span class="block text-sm font-medium text-gray-300 mb-3">Indicators</span>
+                 <div class="flex flex-wrap gap-4">
+                     <label class="inline-flex items-center space-x-2 cursor-pointer bg-gray-700 px-3 py-2 rounded-lg hover:bg-gray-600 transition">
+                         <input type="checkbox" value="ma" class="indicator-checkbox form-checkbox text-indigo-500 rounded focus:ring-indigo-500 border-gray-500 bg-gray-800" checked>
+                         <span>Moving Averages</span>
+                     </label>
+                     <label class="inline-flex items-center space-x-2 cursor-pointer bg-gray-700 px-3 py-2 rounded-lg hover:bg-gray-600 transition">
+                         <input type="checkbox" value="volatility" class="indicator-checkbox form-checkbox text-indigo-500 rounded focus:ring-indigo-500 border-gray-500 bg-gray-800" checked>
+                         <span>Volatility</span>
+                     </label>
+                     <label class="inline-flex items-center space-x-2 cursor-pointer bg-gray-700 px-3 py-2 rounded-lg hover:bg-gray-600 transition">
+                         <input type="checkbox" value="volume" class="indicator-checkbox form-checkbox text-indigo-500 rounded focus:ring-indigo-500 border-gray-500 bg-gray-800">
+                         <span>Volume</span>
+                     </label>
+                     <label class="inline-flex items-center space-x-2 cursor-pointer bg-gray-700 px-3 py-2 rounded-lg hover:bg-gray-600 transition">
+                         <input type="checkbox" value="stochastic" class="indicator-checkbox form-checkbox text-indigo-500 rounded focus:ring-indigo-500 border-gray-500 bg-gray-800">
+                         <span>Stochastic</span>
+                     </label>
                  </div>
-             </fieldset>
-             <button id="fetchButton" class="mt-6 w-full flex justify-center items-center bg-indigo-600 text-white font-semibold py-3 px-4 rounded-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition duration-150 ease-in-out disabled:opacity-50">
-                 <span id="button-text">Analyze Stock</span><svg id="loading-spinner" class="animate-spin -ml-1 mr-3 h-5 w-5 text-white hidden" xmlns="http://www.w.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+             </div>
+
+             <button id="fetchButton" class="mt-6 w-full flex justify-center items-center bg-indigo-600 text-white font-semibold py-3 px-4 rounded-lg hover:bg-indigo-700 active:bg-indigo-800 transition duration-150 ease-in-out shadow-lg hover:shadow-indigo-500/30">
+                 <span id="button-text">Analyze Stock</span>
+                 <svg id="loading-spinner" class="animate-spin -ml-1 mr-3 h-5 w-5 text-white hidden" xmlns="http://www.w.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
              </button>
         </div>
 
-        <!-- Status & Results Section -->
-        <div id="results" class="space-y-8">
-            <div id="status" class="text-center text-lg"></div>
-            <div id="ratiosContainer" class="hidden">
-                 <h2 class="text-3xl font-bold text-center mb-6 text-gray-100">Fundamental Ratios</h2>
-                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                     <div class="bg-gray-800 p-6 rounded-xl shadow-md border border-gray-700 ratio-card"><h3 class="text-sm font-medium text-indigo-400">Current Ratio</h3><p id="current-ratio" class="mt-1 text-3xl font-semibold text-gray-100">N/A</p><p class="text-sm text-gray-400 mt-1">Measures liquidity</p></div>
-                     <div class="bg-gray-800 p-6 rounded-xl shadow-md border border-gray-700 ratio-card"><h3 class="text-sm font-medium text-indigo-400">Cash Ratio</h3><p id="cash-ratio" class="mt-1 text-3xl font-semibold text-gray-100">N/A</p><p class="text-sm text-gray-400 mt-1">Strict liquidity measure</p></div>
-                      <div class="bg-gray-800 p-6 rounded-xl shadow-md border border-gray-700 ratio-card"><h3 class="text-sm font-medium text-indigo-400">Debt to Equity</h3><p id="debt-equity-ratio" class="mt-1 text-3xl font-semibold text-gray-100">N/A</p><p class="text-sm text-gray-400 mt-1">Measures leverage</p></div>
-                     <div class="bg-gray-800 p-6 rounded-xl shadow-md border border-gray-700 ratio-card"><h3 class="text-sm font-medium text-indigo-400">Debt to Asset</h3><p id="debt-asset-ratio" class="mt-1 text-3xl font-semibold text-gray-100">N/A</p><p class="text-sm text-gray-400 mt-1">Company's leverage</p></div>
-                 </div>
+        <!-- Status Notification -->
+        <div id="status" class="mb-6 hidden rounded-lg p-4 text-center text-sm font-medium transition-all duration-300"></div>
+
+        <!-- Ratios -->
+        <div id="ratiosContainer" class="hidden mb-8 animate-fade-in-up">
+            <h2 class="text-2xl font-bold mb-4 text-gray-100 flex items-center"><span class="w-1 h-8 bg-indigo-500 mr-3 rounded-full"></span>Key Financials</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div class="bg-gray-800 p-5 rounded-xl border border-gray-700"><p class="text-indigo-400 text-sm font-medium uppercase tracking-wider">Annual Earnings Per Share (EPS)</p><p id="eps-val" class="text-2xl font-bold text-white mt-1">-</p></div>
+                <div class="bg-gray-800 p-5 rounded-xl border border-gray-700"><p class="text-indigo-400 text-sm font-medium uppercase tracking-wider">Enterprise Value</p><p id="ev-val" class="text-2xl font-bold text-white mt-1">-</p></div>
+                <div class="bg-gray-800 p-5 rounded-xl border border-gray-700"><p class="text-indigo-400 text-sm font-medium uppercase tracking-wider">Current Ratio</p><p id="current-ratio" class="text-2xl font-bold text-white mt-1">-</p></div>
+                <div class="bg-gray-800 p-5 rounded-xl border border-gray-700"><p class="text-indigo-400 text-sm font-medium uppercase tracking-wider">Cash Ratio</p><p id="cash-ratio" class="text-2xl font-bold text-white mt-1">-</p></div>
+                <div class="bg-gray-800 p-5 rounded-xl border border-gray-700"><p class="text-indigo-400 text-sm font-medium uppercase tracking-wider">Debt/Equity</p><p id="debt-equity-ratio" class="text-2xl font-bold text-white mt-1">-</p></div>
+                <div class="bg-gray-800 p-5 rounded-xl border border-gray-700"><p class="text-indigo-400 text-sm font-medium uppercase tracking-wider">Debt/Assets</p><p id="debt-asset-ratio" class="text-2xl font-bold text-white mt-1">-</p></div>
+            </div>
+        </div>
+
+        <!-- Charts Grid -->
+        <div id="chartsGrid" class="space-y-8 pb-10">
+            <!-- Price Chart -->
+            <div id="priceChartContainer" class="bg-gray-800 p-4 rounded-2xl shadow-xl border border-gray-700 hidden">
+                <div class="flex justify-between items-center mb-4 px-2">
+                    <h3 class="text-xl font-bold text-gray-100">Price History</h3>
+                    <button id="download-price" class="text-xs bg-gray-700 hover:bg-gray-600 px-3 py-1.5 rounded transition text-gray-300">Download CSV</button>
+                </div>
+                <div class="chart-container"><canvas id="priceChart"></canvas></div>
+            </div>
+
+            <!-- Other Charts -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div id="volatilityChartContainer" class="bg-gray-800 p-4 rounded-2xl shadow-xl border border-gray-700 hidden">
+                    <div class="flex justify-between items-center mb-4 px-2"><h3 class="text-lg font-bold text-gray-100">Volatility (30D)</h3></div>
+                    <div class="chart-container" style="height: 35vh;"><canvas id="volatilityChart"></canvas></div>
+                </div>
+                <div id="volumeChartContainer" class="bg-gray-800 p-4 rounded-2xl shadow-xl border border-gray-700 hidden">
+                    <div class="flex justify-between items-center mb-4 px-2"><h3 class="text-lg font-bold text-gray-100">Volume</h3></div>
+                    <div class="chart-container" style="height: 35vh;"><canvas id="volumeChart"></canvas></div>
+                </div>
             </div>
             
-            <!-- Chart Template -->
-            <div id="priceChartContainer" class="bg-gray-800 p-4 md:p-6 rounded-2xl shadow-lg border border-gray-700 hidden"><div class="flex justify-between items-center mb-4"><h2 class="text-2xl font-bold text-center text-gray-100">Price & Moving Averages</h2><button id="download-price" class="text-gray-400 hover:text-white"><svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg></button></div><div class="chart-container"><canvas id="priceChart"></canvas></div></div>
-            <div id="volatilityChartContainer" class="bg-gray-800 p-4 md:p-6 rounded-2xl shadow-lg border border-gray-700 hidden"><div class="flex justify-between items-center mb-4"><h2 class="text-2xl font-bold text-center text-gray-100">30-Day Rolling Volatility</h2><button id="download-volatility" class="text-gray-400 hover:text-white"><svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg></button></div><div class="chart-container"><canvas id="volatilityChart"></canvas></div></div>
-            <div id="volumeChartContainer" class="bg-gray-800 p-4 md:p-6 rounded-2xl shadow-lg border border-gray-700 hidden"><div class="flex justify-between items-center mb-4"><h2 class="text-2xl font-bold text-center text-gray-100">Trading Volume</h2><button id="download-volume" class="text-gray-400 hover:text-white"><svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg></button></div><div class="chart-container"><canvas id="volumeChart"></canvas></div></div>
-            <div id="stochasticChartContainer" class="bg-gray-800 p-4 md:p-6 rounded-2xl shadow-lg border border-gray-700 hidden"><div class="flex justify-between items-center mb-4"><h2 class="text-2xl font-bold text-center text-gray-100">Stochastic Oscillator</h2><button id="download-stochastic" class="text-gray-400 hover:text-white"><svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg></button></div><div class="chart-container"><canvas id="stochasticChart"></canvas></div></div>
+            <div id="stochasticChartContainer" class="bg-gray-800 p-4 rounded-2xl shadow-xl border border-gray-700 hidden">
+                <div class="flex justify-between items-center mb-4 px-2"><h3 class="text-lg font-bold text-gray-100">Stochastic Oscillator</h3></div>
+                <div class="chart-container" style="height: 35vh;"><canvas id="stochasticChart"></canvas></div>
+            </div>
         </div>
     </div>
 
     <script>
-        document.getElementById('endDate').valueAsDate = new Date();
-        const fetchButton = document.getElementById('fetchButton');
-        const tickerInput = document.getElementById('ticker');
-        let chartDataStore = {}; // Holds data for CSV exports
+        // --- Init & Config ---
+        const today = new Date();
+        const lastYear = new Date();
+        lastYear.setFullYear(today.getFullYear() - 1);
 
-        // --- CSV Download Helper ---
-        function downloadCSV(data, filename) {
-            if (!data || data.length === 0) {
-                console.error("No data available to download.");
-                return;
-            }
-            const header = Object.keys(data[0]).join(',');
-            const rows = data.map(row => Object.values(row).join(','));
-            const csvContent = "data:text/csv;charset=utf-8," + [header, ...rows].join('\n');
-            const encodedUri = encodeURI(csvContent);
-            const link = document.createElement("a");
-            link.setAttribute("href", encodedUri);
-            link.setAttribute("download", filename);
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-        }
+        // Calculate 20 years ago for the limit
+        const twentyYearsAgo = new Date();
+        twentyYearsAgo.setFullYear(today.getFullYear() - 20);
         
-        // Setup download buttons
-        document.getElementById('download-price').addEventListener('click', () => downloadCSV(chartDataStore.price, `${tickerInput.value}-price.csv`));
-        document.getElementById('download-volatility').addEventListener('click', () => downloadCSV(chartDataStore.volatility, `${tickerInput.value}-volatility.csv`));
-        document.getElementById('download-volume').addEventListener('click', () => downloadCSV(chartDataStore.volume, `${tickerInput.value}-volume.csv`));
-        document.getElementById('download-stochastic').addEventListener('click', () => downloadCSV(chartDataStore.stochastic, `${tickerInput.value}-stochastic.csv`));
+        // Helper to format YYYY-MM-DD
+        const formatDate = (d) => d.toISOString().split('T')[0];
 
+        const startInput = document.getElementById('startDate');
+        const endInput = document.getElementById('endDate');
 
-        const buttonText = document.getElementById('button-text');
-        const loadingSpinner = document.getElementById('loading-spinner');
-        const startDateInput = document.getElementById('startDate');
-        const endDateInput = document.getElementById('endDate');
-        const statusDiv = document.getElementById('status');
-        const chartContainers = { price: document.getElementById('priceChartContainer'), volatility: document.getElementById('volatilityChartContainer'), volume: document.getElementById('volumeChartContainer'), stochastic: document.getElementById('stochasticChartContainer') };
-        const ratiosContainer = document.getElementById('ratiosContainer');
+        // Set default values
+        endInput.value = formatDate(today);
+        startInput.value = formatDate(lastYear);
+
+        // Set min/max attributes
+        const maxStr = formatDate(today);
+        const minStr = formatDate(twentyYearsAgo);
+
+        startInput.max = maxStr;
+        startInput.min = minStr;
+        endInput.max = maxStr;
+        endInput.min = minStr;
+
+        const elements = {
+            btn: document.getElementById('fetchButton'),
+            btnText: document.getElementById('button-text'),
+            spinner: document.getElementById('loading-spinner'),
+            ticker: document.getElementById('ticker'),
+            currency: document.getElementById('currency'),
+            start: document.getElementById('startDate'),
+            end: document.getElementById('endDate'),
+            status: document.getElementById('status'),
+            ratios: document.getElementById('ratiosContainer'),
+            charts: {
+                price: document.getElementById('priceChartContainer'),
+                volatility: document.getElementById('volatilityChartContainer'),
+                volume: document.getElementById('volumeChartContainer'),
+                stochastic: document.getElementById('stochasticChartContainer')
+            }
+        };
+
+        const API_KEY = 'ETY2VR4E0LVL44FK';
         let chartInstances = {};
+        let chartDataStore = {};
 
-        // --- Calculation Helpers (unchanged) ---
-        function calculateSMA(data, windowSize) { let sma = []; for (let i = 0; i < data.length; i++) { if (i < windowSize - 1) sma.push(null); else { const windowSlice = data.slice(i - windowSize + 1, i + 1); sma.push(windowSlice.reduce((a, b) => a + b, 0) / windowSize); } } return sma; }
-        function calculateVolatility(data, windowSize) { const dailyReturns = []; for (let i = 1; i < data.length; i++) { dailyReturns.push((data[i] - data[i - 1]) / data[i - 1]); } const rollingStdDev = []; for (let i = 0; i < dailyReturns.length; i++) { if (i < windowSize - 1) rollingStdDev.push(null); else { const windowSlice = dailyReturns.slice(i - windowSize + 1, i + 1); const mean = windowSlice.reduce((a, b) => a + b, 0) / windowSize; const variance = windowSlice.reduce((acc, val) => acc + Math.pow(val - mean, 2), 0) / windowSize; rollingStdDev.push(Math.sqrt(variance)); } } const annualizedVolatility = rollingStdDev.map(val => val * Math.sqrt(252)); return [null, ...annualizedVolatility]; }
-        function calculateStochastic(data, kPeriod = 14, dPeriod = 3) { const stochastics = []; for (let i = 0; i < data.length; i++) { if (i < kPeriod - 1) { stochastics.push({ k: null, d: null }); continue; } const window = data.slice(i - kPeriod + 1, i + 1); const lowestLow = Math.min(...window.map(d => d.low)); const highestHigh = Math.max(...window.map(d => d.high)); const k = 100 * ((data[i].close - lowestLow) / (highestHigh - lowestLow)); stochastics.push({ k: k, d: null }); } const kValues = stochastics.map(d => d.k); for (let i = kPeriod - 1 + dPeriod - 1; i < data.length; i++) { if (kValues[i] === null) continue; const dWindow = kValues.slice(i - dPeriod + 1, i + 1).filter(v => v !== null); stochastics[i].d = dWindow.reduce((a, b) => a + b, 0) / dWindow.length; } return { k: stochastics.map(d => d.k), d: stochastics.map(d => d.d) }; }
-
-        // --- Main Analysis Function ---
-        async function analyzeStock() {
-            const ticker = tickerInput.value.trim().toUpperCase();
-            const startDate = startDateInput.value;
-            const endDate = endDateInput.value;
-            const apiKey = 'V3A08KY342LEPJ1M'; // Note: It's better to use a backend to hide API keys
-            const selectedIndicators = [...document.querySelectorAll('.indicator-checkbox')].filter(cb => cb.checked).map(cb => cb.value);
-
-            if (!ticker || !startDate || !endDate) { statusDiv.innerHTML = `<p class="text-red-500 font-medium">Please fill in all fields.</p>`; return; }
+        // --- Mock Data Generator (Fallback) ---
+        function generateMockData(ticker, startDateStr, endDateStr) {
+            const data = [];
+            const start = new Date(startDateStr);
+            const end = new Date(endDateStr);
+            let currentPrice = 150 + Math.random() * 50;
             
-            buttonText.classList.add('hidden'); loadingSpinner.classList.remove('hidden'); fetchButton.disabled = true;
-            statusDiv.innerHTML = `<p class="text-indigo-400 font-medium">Fetching data for ${ticker}...</p>`;
-            Object.values(chartContainers).forEach(c => c.classList.add('hidden'));
-            ratiosContainer.classList.add('hidden');
+            for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+                if (d.getDay() === 0 || d.getDay() === 6) continue;
+                
+                const change = (Math.random() - 0.5) * 5;
+                currentPrice += change;
+                const high = currentPrice + Math.random() * 2;
+                const low = currentPrice - Math.random() * 2;
+                const volume = Math.floor(Math.random() * 1000000) + 500000;
+                
+                data.push({
+                    date: d.toISOString().split('T')[0],
+                    close: parseFloat(currentPrice.toFixed(2)),
+                    high: parseFloat(high.toFixed(2)),
+                    low: parseFloat(low.toFixed(2)),
+                    volume: volume
+                });
+            }
+            return data;
+        }
+
+        // --- Mathematical Indicators ---
+        function calculateSMA(data, window) {
+            return data.map((val, index, arr) => {
+                if (index < window - 1) return null;
+                const slice = arr.slice(index - window + 1, index + 1);
+                return slice.reduce((a, b) => a + b, 0) / window;
+            });
+        }
+
+        function calculateVolatility(data, window) {
+            const returns = [];
+            for(let i=1; i<data.length; i++) returns.push((data[i] - data[i-1])/data[i-1]);
+            
+            const volatility = [];
+            for(let i=0; i<returns.length; i++) {
+                if(i < window - 1) { volatility.push(null); continue; }
+                const slice = returns.slice(i - window + 1, i + 1);
+                const mean = slice.reduce((a,b)=>a+b,0)/window;
+                const variance = slice.reduce((a,b)=>a + Math.pow(b-mean, 2), 0)/window;
+                volatility.push(Math.sqrt(variance) * Math.sqrt(252));
+            }
+            return [null, ...volatility];
+        }
+
+        function calculateStochastic(data, kPeriod = 14, dPeriod = 3) {
+            const kArr = [], dArr = [];
+            for (let i = 0; i < data.length; i++) {
+                if (i < kPeriod - 1) { kArr.push(null); dArr.push(null); continue; }
+                const window = data.slice(i - kPeriod + 1, i + 1);
+                const low = Math.min(...window.map(x => x.low));
+                const high = Math.max(...window.map(x => x.high));
+                const k = (high - low) === 0 ? 50 : 100 * ((data[i].close - low) / (high - low));
+                kArr.push(k);
+            }
+            for(let i=0; i<kArr.length; i++) {
+                if(i < kPeriod + dPeriod - 2) { dArr.push(null); continue; }
+                const slice = kArr.slice(i - dPeriod + 1, i + 1);
+                dArr.push(slice.reduce((a,b)=>a+b,0)/dPeriod);
+            }
+            return { k: kArr, d: dArr };
+        }
+
+        // --- Formatters ---
+        function formatLargeNumber(num, currencySymbol) {
+            if (!num && num !== 0) return '-';
+            let suffix = "";
+            let val = num;
+            
+            if (val >= 1.0e+12) { val = val / 1.0e+12; suffix = "T"; }
+            else if (val >= 1.0e+9) { val = val / 1.0e+9; suffix = "B"; }
+            else if (val >= 1.0e+6) { val = val / 1.0e+6; suffix = "M"; }
+            
+            return currencySymbol + val.toFixed(2) + suffix;
+        }
+
+        // --- Main Logic ---
+        async function runAnalysis() {
+            // UI State: Loading
+            elements.btn.disabled = true;
+            elements.btnText.classList.add('hidden');
+            elements.spinner.classList.remove('hidden');
+            elements.status.className = 'mb-6 hidden'; 
+            Object.values(elements.charts).forEach(el => el.classList.add('hidden'));
+            elements.ratios.classList.add('hidden');
+
+            const ticker = elements.ticker.value.toUpperCase().trim();
+            const start = elements.start.value;
+            const end = elements.end.value;
+            const currency = elements.currency.value;
+            const indicators = [...document.querySelectorAll('.indicator-checkbox:checked')].map(cb => cb.value);
+            
+            let currencySymbol = currency === 'EUR' ? '€' : '$';
+            let exchangeRate = 1.0;
+
+            let stockData = [];
+            let isMock = false;
 
             try {
-                const [timeSeriesRes, balanceSheetRes] = await Promise.all([
-                    fetch(`https://www.alphavantage.co/query?function=TIME_SERIES_DAILY&symbol=${ticker}&outputsize=full&apikey=${apiKey}`),
-                    fetch(`https://www.alphavantage.co/query?function=BALANCE_SHEET&symbol=${ticker}&apikey=${apiKey}`)
-                ]);
-                const timeSeriesData = await timeSeriesRes.json(); 
-                const balanceSheetData = await balanceSheetRes.json();
-
-                if (timeSeriesData["Error Message"] || !timeSeriesData["Time Series (Daily)"]) { throw new Error(timeSeriesData["Note"] || timeSeriesData["Error Message"] || `Could not retrieve time series data for ${ticker}.`); }
-                const allData = Object.entries(timeSeriesData["Time Series (Daily)"]).map(([date, values]) => ({ date, close: parseFloat(values["4. close"]), high: parseFloat(values["2. high"]), low: parseFloat(values["3. low"]), volume: parseInt(values["5. volume"]) })).filter(item => item.date >= startDate && item.date <= endDate).sort((a, b) => new Date(a.date) - new Date(b.date));
-                if (allData.length === 0) throw new Error(`No daily data in selected date range.`);
-                
-                const labels = allData.map(item => item.date);
-                const closePrices = allData.map(item => item.close);
-                
-                const indicators = {};
-                if (selectedIndicators.includes('ma')) { indicators.sma50 = calculateSMA(closePrices, 50); indicators.sma200 = calculateSMA(closePrices, 200); }
-                if (selectedIndicators.includes('volatility')) { indicators.volatility = calculateVolatility(closePrices, 30); }
-                if (selectedIndicators.includes('volume')) { indicators.volume = allData.map(item => item.volume); }
-                if (selectedIndicators.includes('stochastic')) { indicators.stochastic = calculateStochastic(allData); }
-
-                // Prepare data for CSV export
-                chartDataStore.price = labels.map((label, i) => ({ Date: label, Close: closePrices[i]?.toFixed(2) || 'N/A', SMA50: indicators.sma50?.[i]?.toFixed(2) || 'N/A', SMA200: indicators.sma200?.[i]?.toFixed(2) || 'N/A' }));
-                chartDataStore.volatility = labels.map((label, i) => ({ Date: label, Volatility: indicators.volatility?.[i]?.toFixed(4) || 'N/A' }));
-                chartDataStore.volume = labels.map((label, i) => ({ Date: label, Volume: indicators.volume?.[i] || 'N/A' }));
-                chartDataStore.stochastic = labels.map((label, i) => ({ Date: label, K: indicators.stochastic?.k[i]?.toFixed(2) || 'N/A', D: indicators.stochastic?.d[i]?.toFixed(2) || 'N/A' }));
-
-                // --- CORRECTED RATIO CALCULATION BLOCK ---
-                const latestBalanceSheet = balanceSheetData.quarterlyReports?.[0]; 
-                const ratios = {};
-                if(latestBalanceSheet) {
-                    const currentAssets = parseFloat(latestBalanceSheet.totalCurrentAssets);
-                    const currentLiabilities = parseFloat(latestBalanceSheet.totalCurrentLiabilities);
-                    const cash = parseFloat(latestBalanceSheet.cashAndCashEquivalentsAtCarryingValue);
-                    const totalLiabilities = parseFloat(latestBalanceSheet.totalLiabilities);
-                    const totalAssets = parseFloat(latestBalanceSheet.totalAssets);
-                    const totalShareholderEquity = parseFloat(latestBalanceSheet.totalShareholderEquity);
-
-                    if (currentLiabilities > 0) {
-                        ratios.currentRatio = (currentAssets / currentLiabilities).toFixed(2);
-                        ratios.cashRatio = (cash / currentLiabilities).toFixed(2);
-                    }
-                    if (totalAssets > 0) {
-                        ratios.debtToAsset = (totalLiabilities / totalAssets).toFixed(2);
-                    }
-                    if (totalShareholderEquity > 0) {
-                        ratios.debtToEquity = (totalLiabilities / totalShareholderEquity).toFixed(2);
+                // 0. Fetch Exchange Rate if EUR (Robust fallback)
+                if (currency === 'EUR') {
+                    try {
+                        let rateRes = await fetch(`https://www.alphavantage.co/query?function=CURRENCY_EXCHANGE_RATE&from_currency=USD&to_currency=EUR&apikey=${API_KEY}`);
+                        let rateJson = await rateRes.json();
+                        if (rateJson['Realtime Currency Exchange Rate']) {
+                            exchangeRate = parseFloat(rateJson['Realtime Currency Exchange Rate']['5. Exchange Rate']);
+                        } else {
+                            console.warn("Rate limit on Currency API. Using fallback.");
+                            exchangeRate = 0.95; // Fallback approx rate
+                        }
+                    } catch (e) {
+                        exchangeRate = 0.95; // Fallback on network error
                     }
                 }
 
-                statusDiv.innerHTML = ''; 
-                renderRatios(ratios); 
-                renderCharts(ticker, labels, closePrices, indicators, selectedIndicators);
-            } catch (error) { statusDiv.innerHTML = `<p class="text-red-400 font-medium">Error: ${error.message}</p>`; console.error("Analysis Error:", error); } 
-            finally { buttonText.classList.remove('hidden'); loadingSpinner.classList.add('hidden'); fetchButton.disabled = false; }
-        }
-        
-        function renderRatios(ratios) {
-            document.getElementById('current-ratio').textContent = ratios.currentRatio || 'N/A'; 
-            document.getElementById('cash-ratio').textContent = ratios.cashRatio || 'N/A'; 
-            document.getElementById('debt-equity-ratio').textContent = ratios.debtToEquity || 'N/A'; 
-            document.getElementById('debt-asset-ratio').textContent = ratios.debtToAsset || 'N/A';
-            ratiosContainer.classList.remove('hidden');
+                // 1. Fetch Price Data
+                let url = `https://www.alphavantage.co/query?function=TIME_SERIES_DAILY&symbol=${ticker}&outputsize=compact&apikey=${API_KEY}`;
+                let res = await fetch(url);
+                let json = await res.json();
+
+                if (json["Note"] || json["Information"] || json["Error Message"] || !json["Time Series (Daily)"]) {
+                    const msg = json["Note"] || json["Information"] || json["Error Message"] || "Invalid structure";
+                    throw new Error(`API Issue: ${msg}`);
+                }
+
+                stockData = Object.entries(json["Time Series (Daily)"])
+                    .map(([date, v]) => ({
+                        date,
+                        // Apply exchange rate immediately
+                        close: parseFloat(v["4. close"]) * exchangeRate,
+                        high: parseFloat(v["2. high"]) * exchangeRate,
+                        low: parseFloat(v["3. low"]) * exchangeRate,
+                        volume: parseInt(v["5. volume"])
+                    }))
+                    .filter(d => d.date >= start && d.date <= end)
+                    .sort((a,b) => new Date(a.date) - new Date(b.date));
+
+                if(stockData.length === 0) throw new Error("No data in date range");
+
+                // 2. Fetch Fundamentals & Overview (Sequential to respect rate limits)
+                try {
+                    // Slight delay for free tier
+                    await new Promise(r => setTimeout(r, 1000));
+                    
+                    // Fetch Overview (EPS, Market Cap)
+                    let overviewRes = await fetch(`https://www.alphavantage.co/query?function=OVERVIEW&symbol=${ticker}&apikey=${API_KEY}`);
+                    let overviewJson = await overviewRes.json();
+
+                    await new Promise(r => setTimeout(r, 1000));
+
+                    // Fetch Balance Sheet (Debt, Cash)
+                    let balRes = await fetch(`https://www.alphavantage.co/query?function=BALANCE_SHEET&symbol=${ticker}&apikey=${API_KEY}`);
+                    let balJson = await balRes.json();
+
+                    updateFinancials(overviewJson, balJson, exchangeRate, currencySymbol);
+
+                } catch(e) { console.warn("Fundamentals failed", e); }
+
+            } catch (err) {
+                // FALLBACK TO MOCK
+                console.warn("Switching to Mock Data:", err.message);
+                isMock = true;
+                stockData = generateMockData(ticker, start, end).map(d => ({
+                    ...d,
+                    close: d.close * exchangeRate,
+                    high: d.high * exchangeRate,
+                    low: d.low * exchangeRate
+                }));
+                
+                elements.status.innerHTML = `<span class="font-bold">⚠️ Simulation Mode:</span> ${err.message.substring(0, 100)}... Data is generated for demonstration.`;
+                elements.status.className = "mb-6 p-4 rounded-lg bg-yellow-900/30 text-yellow-200 border border-yellow-700/50 block";
+                
+                // Mock Financials
+                updateFinancials(
+                    { EPS: (Math.random()*10).toFixed(2), MarketCapitalization: 150000000000 }, 
+                    { quarterlyReports: [{ totalCurrentAssets: 200, totalCurrentLiabilities: 100, cashAndCashEquivalentsAtCarryingValue: 50, totalLiabilities: 500, totalAssets: 1000, totalShareholderEquity: 500, shortTermDebt: 50, longTermDebt: 200 }] },
+                    exchangeRate, currencySymbol
+                );
+            }
+
+            // Calculations & Rendering
+            const labels = stockData.map(d => d.date);
+            const prices = stockData.map(d => d.close);
+            
+            const processedData = {
+                prices: prices,
+                sma50: indicators.includes('ma') ? calculateSMA(prices, 50) : [],
+                sma200: indicators.includes('ma') ? calculateSMA(prices, 200) : [],
+                volatility: indicators.includes('volatility') ? calculateVolatility(prices, 30) : [],
+                volume: indicators.includes('volume') ? stockData.map(d => d.volume) : [],
+                stochastic: indicators.includes('stochastic') ? calculateStochastic(stockData) : {k:[], d:[]}
+            };
+            
+            chartDataStore.price = stockData.map((d, i) => ({ 
+                Date: d.date, [`Close (${currencySymbol})`]: d.close.toFixed(2), 
+                [`SMA50 (${currencySymbol})`]: processedData.sma50[i] ? processedData.sma50[i].toFixed(2) : '', 
+                [`SMA200 (${currencySymbol})`]: processedData.sma200[i] ? processedData.sma200[i].toFixed(2) : '' 
+            }));
+
+            drawCharts(labels, processedData, indicators, ticker, currencySymbol);
+            if(indicators.includes('ma')) elements.charts.price.classList.remove('hidden');
+            if(indicators.includes('volatility')) elements.charts.volatility.classList.remove('hidden');
+            if(indicators.includes('volume')) elements.charts.volume.classList.remove('hidden');
+            if(indicators.includes('stochastic')) elements.charts.stochastic.classList.remove('hidden');
+            elements.ratios.classList.remove('hidden');
+
+            elements.btn.disabled = false;
+            elements.btnText.classList.remove('hidden');
+            elements.spinner.classList.add('hidden');
         }
 
-        function renderCharts(ticker, labels, closePrices, indicators, selectedIndicators) {
-            Object.values(chartInstances).forEach(chart => chart.destroy()); chartInstances = {};
-            const createChart = (id, config) => { 
-                const containerId = id.replace('Chart', '');
-                if (chartContainers[containerId]) {
-                    chartContainers[containerId].classList.remove('hidden'); 
-                    const ctx = document.getElementById(id).getContext('2d'); 
-                    chartInstances[id] = new Chart(ctx, config); 
+        function updateFinancials(overview, balanceSheet, rate, symbol) {
+            const report = balanceSheet?.quarterlyReports?.[0] || {};
+            const getVal = (k) => parseFloat(report[k] || 0);
+            const getOverviewVal = (k) => parseFloat(overview?.[k] || 0);
+
+            // Basic Ratios (Currency Independent)
+            const curAssets = getVal('totalCurrentAssets');
+            const curLiab = getVal('totalCurrentLiabilities');
+            
+            document.getElementById('current-ratio').innerText = curLiab ? (curAssets / curLiab).toFixed(2) : '-';
+            document.getElementById('cash-ratio').innerText = curLiab ? (getVal('cashAndCashEquivalentsAtCarryingValue') / curLiab).toFixed(2) : '-';
+            document.getElementById('debt-equity-ratio').innerText = getVal('totalShareholderEquity') ? (getVal('totalLiabilities') / getVal('totalShareholderEquity')).toFixed(2) : '-';
+            document.getElementById('debt-asset-ratio').innerText = getVal('totalAssets') ? (getVal('totalLiabilities') / getVal('totalAssets')).toFixed(2) : '-';
+
+            // Stats with Currency Conversion
+            const eps = getOverviewVal('EPS');
+            document.getElementById('eps-val').innerText = eps ? symbol + (eps * rate).toFixed(2) : '-';
+
+            // Enterprise Value
+            const mktCap = getOverviewVal('MarketCapitalization');
+            const cash = getVal('cashAndCashEquivalentsAtCarryingValue');
+            const debt = getVal('shortTermDebt') + getVal('longTermDebt') || getVal('currentDebt') + getVal('longTermDebt') || getVal('totalLiabilities');
+
+            if (mktCap) {
+                const evUSD = mktCap + debt - cash;
+                const evConverted = evUSD * rate;
+                document.getElementById('ev-val').innerText = formatLargeNumber(evConverted, symbol);
+            } else {
+                document.getElementById('ev-val').innerText = '-';
+            }
+        }
+
+        function drawCharts(labels, data, activeIndicators, ticker, currencySymbol) {
+            Chart.defaults.color = '#9ca3af';
+            Chart.defaults.font.family = 'Inter';
+            
+            const commonOpts = {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false },
+                plugins: { legend: { labels: { color: '#e5e7eb' } } },
+                scales: {
+                    x: { grid: { color: '#374151' }, ticks: { maxRotation: 0, autoSkip: true } },
+                    y: { grid: { color: '#374151' } }
                 }
             };
-            const commonXAxis = { type: 'time', time: { unit: 'month' }, title: { display: false }, ticks: { color: '#9ca3af' }, grid: { color: '#4b5563' } };
-            const commonYAxis = (title) => ({ title: { display: true, text: title, color: '#d1d5db' }, ticks: { color: '#9ca3af' }, grid: { color: '#4b5563' } });
 
-            Chart.defaults.color = '#d1d5db'; // Global font color for charts
+            const refreshChart = (id, type, datasets, scalesY) => {
+                if (chartInstances[id]) chartInstances[id].destroy();
+                const ctx = document.getElementById(id).getContext('2d');
+                chartInstances[id] = new Chart(ctx, {
+                    type: type,
+                    data: { labels, datasets },
+                    options: { ...commonOpts, scales: { ...commonOpts.scales, y: { ...commonOpts.scales.y, ...scalesY } } }
+                });
+            };
 
-            if (selectedIndicators.includes('ma')) { createChart('priceChart', { type: 'line', data: { labels, datasets: [ { label: `${ticker} Close Price`, data: closePrices, borderColor: '#6366f1', borderWidth: 2, pointRadius: 0, fill: { target: 'origin', above: 'rgba(99, 102, 241, 0.2)' } }, { label: '50-Day SMA', data: indicators.sma50, borderColor: '#f59e0b', borderWidth: 1.5, pointRadius: 0, borderDash: [5, 5] }, { label: '200-Day SMA', data: indicators.sma200, borderColor: '#ef4444', borderWidth: 1.5, pointRadius: 0, borderDash: [5, 5] } ]}, options: { responsive: true, maintainAspectRatio: false, scales: { x: commonXAxis, y: commonYAxis('Price (USD)') } } }); }
-            if (selectedIndicators.includes('volatility')) { createChart('volatilityChart', { type: 'line', data: { labels, datasets: [{ label: 'Annualized Volatility', data: indicators.volatility, borderColor: '#a78bfa', borderWidth: 2, pointRadius: 0, fill: { target: 'origin', above: 'rgba(167, 139, 250, 0.2)' } }] }, options: { responsive: true, maintainAspectRatio: false, scales: { x: commonXAxis, y: commonYAxis('Volatility') } } }); }
-            if (selectedIndicators.includes('volume')) { createChart('volumeChart', { type: 'bar', data: { labels, datasets: [{ label: 'Volume', data: indicators.volume, backgroundColor: 'rgba(16, 185, 129, 0.5)', borderColor: '#059669', borderWidth: 1 }] }, options: { responsive: true, maintainAspectRatio: false, scales: { x: commonXAxis, y: commonYAxis('Volume') } } }); }
-            if (selectedIndicators.includes('stochastic')) { createChart('stochasticChart', { type: 'line', data: { labels, datasets: [ { label: '%K (Fast)', data: indicators.stochastic.k, borderColor: '#10b981', borderWidth: 1.5, pointRadius: 0 }, { label: '%D (Slow)', data: indicators.stochastic.d, borderColor: '#ef4444', borderWidth: 1.5, pointRadius: 0, borderDash: [5, 5] } ]}, options: { responsive: true, maintainAspectRatio: false, scales: { x: commonXAxis, y: { ...commonYAxis('Value (0-100)'), min: 0, max: 100 } } } }); }
+            if (activeIndicators.includes('ma')) {
+                refreshChart('priceChart', 'line', [
+                    { label: `Close Price (${currencySymbol})`, data: data.prices, borderColor: '#6366f1', borderWidth: 2, pointRadius: 0, tension: 0.1 },
+                    { label: 'SMA 50', data: data.sma50, borderColor: '#f59e0b', borderWidth: 1, borderDash: [5,5], pointRadius: 0 },
+                    { label: 'SMA 200', data: data.sma200, borderColor: '#ef4444', borderWidth: 1, borderDash: [5,5], pointRadius: 0 }
+                ], { title: { display: true, text: `Price (${currencySymbol})` } });
+            }
+
+            if (activeIndicators.includes('volatility')) {
+                refreshChart('volatilityChart', 'line', [
+                    { label: 'Annualized Volatility', data: data.volatility, borderColor: '#a78bfa', backgroundColor: 'rgba(167, 139, 250, 0.1)', fill: true, pointRadius: 0 }
+                ], { title: { display: true, text: 'Volatility' } });
+            }
+
+            if (activeIndicators.includes('volume')) {
+                refreshChart('volumeChart', 'bar', [
+                    { label: 'Volume', data: data.volume, backgroundColor: '#10b981' }
+                ], { title: { display: true, text: 'Shares Traded' } });
+            }
+
+            if (activeIndicators.includes('stochastic')) {
+                refreshChart('stochasticChart', 'line', [
+                    { label: '%K', data: data.stochastic.k, borderColor: '#34d399', borderWidth: 1.5, pointRadius: 0 },
+                    { label: '%D', data: data.stochastic.d, borderColor: '#f87171', borderWidth: 1.5, borderDash: [3,3], pointRadius: 0 }
+                ], { min: 0, max: 100 });
+            }
         }
-        fetchButton.addEventListener('click', analyzeStock);
-        tickerInput.addEventListener('keyup', e => { if (e.key === 'Enter') analyzeStock(); });
-        // Automatically run analysis for the default ticker on page load
-        window.addEventListener('load', analyzeStock);
+
+        document.getElementById('download-price').addEventListener('click', () => {
+            if(!chartDataStore.price) return;
+            const headers = Object.keys(chartDataStore.price[0]).join(',');
+            const rows = chartDataStore.price.map(obj => Object.values(obj).join(',')).join('\n');
+            const blob = new Blob([headers + '\n' + rows], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${elements.ticker.value}_data.csv`;
+            a.click();
+        });
+
+        elements.btn.addEventListener('click', runAnalysis);
+        elements.ticker.addEventListener('keypress', (e) => { if(e.key === 'Enter') runAnalysis(); });
     </script>
 </body>
 </html>
