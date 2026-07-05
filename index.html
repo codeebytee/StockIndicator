@@ -1,499 +1,828 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Stock Analysis Dashboard</title>
+    <title>MarketVision — Stock Analysis Dashboard</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // Enable class-based dark mode so we can offer a light/dark toggle.
+        tailwind.config = { darkMode: 'class' };
+    </script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         body { font-family: 'Inter', sans-serif; }
         .chart-container { position: relative; height: 50vh; width: 100%; }
-        .dark-input { background-color: #374151; border-color: #4b5563; color: #d1d5db; }
-        .dark-input:focus { --tw-ring-color: #4f46e5; border-color: #4f46e5; outline: none; ring: 2px; }
+
+        /* Scrollbar (dark) */
         ::-webkit-scrollbar { width: 8px; height: 8px; }
-        ::-webkit-scrollbar-track { background: #1f2937; }
-        ::-webkit-scrollbar-thumb { background: #4b5563; border-radius: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #9ca3af; border-radius: 4px; }
+        .dark ::-webkit-scrollbar-thumb { background: #4b5563; }
         ::-webkit-scrollbar-thumb:hover { background: #6b7280; }
+
+        /* Fade-in animation used by result sections */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in-up { animation: fadeInUp 0.4s ease-out both; }
+
+        /* Remove default date-input icon tint issues in dark mode */
+        .dark input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.8); }
     </style>
 </head>
-<body class="bg-gray-900 text-gray-300 min-h-screen flex flex-col">
+<body class="bg-gray-100 dark:bg-gray-900 text-gray-700 dark:text-gray-300 min-h-screen flex flex-col transition-colors duration-300">
 
-    <div class="container mx-auto p-4 md:p-6 lg:p-8 flex-grow">
-        <header class="text-center mb-8">
-            <h1 class="text-3xl md:text-5xl font-bold text-gray-100 tracking-tight">Market<span class="text-indigo-500">Vision</span></h1>
-            <p class="text-gray-400 mt-2 text-lg">Professional Stock Analysis & Visualization</p>
+    <div class="container mx-auto p-4 md:p-6 lg:p-8 flex-grow w-full">
+        <!-- Header -->
+        <header class="flex items-center justify-between mb-8">
+            <div class="text-center flex-grow">
+                <h1 class="text-3xl md:text-5xl font-extrabold text-gray-900 dark:text-gray-100 tracking-tight">Market<span class="text-indigo-500">Vision</span></h1>
+                <p class="text-gray-500 dark:text-gray-400 mt-2 text-base md:text-lg">Professional Stock Analysis &amp; Visualization</p>
+            </div>
+            <button id="themeToggle" title="Toggle light / dark theme"
+                class="absolute right-4 md:right-8 top-4 md:top-8 p-2.5 rounded-lg bg-gray-200 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 hover:bg-gray-300 dark:hover:bg-gray-700 transition">
+                <svg id="icon-sun" class="h-5 w-5 hidden dark:block text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.36 6.36l-.7-.7M6.34 6.34l-.7-.7m12.72 0l-.7.7M6.34 17.66l-.7.7M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                <svg id="icon-moon" class="h-5 w-5 block dark:hidden text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+            </button>
         </header>
 
         <!-- Input Section -->
-        <div class="bg-gray-800 p-6 rounded-2xl shadow-xl mb-8 max-w-6xl mx-auto border border-gray-700">
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-xl mb-8 max-w-6xl mx-auto border border-gray-200 dark:border-gray-700">
              <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
                  <div class="col-span-1">
-                     <label for="ticker" class="block text-sm font-medium text-gray-300 mb-1">Ticker Symbol</label>
-                     <input type="text" id="ticker" value="IBM" class="dark-input block w-full rounded-md shadow-sm p-2.5 font-mono uppercase" placeholder="e.g. IBM">
+                     <label for="ticker" class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-1">Ticker Symbol</label>
+                     <input type="text" id="ticker" value="IBM" autocomplete="off"
+                        class="block w-full rounded-md shadow-sm p-2.5 font-mono uppercase bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" placeholder="e.g. IBM">
                  </div>
                  <div class="col-span-1">
-                     <label for="currency" class="block text-sm font-medium text-gray-300 mb-1">Currency</label>
-                     <select id="currency" class="dark-input block w-full rounded-md shadow-sm p-2.5">
+                     <label for="currency" class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-1">Currency</label>
+                     <select id="currency" class="block w-full rounded-md shadow-sm p-2.5 bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
                          <option value="USD">USD ($)</option>
                          <option value="EUR">EUR (€)</option>
+                         <option value="GBP">GBP (£)</option>
                      </select>
                  </div>
                  <div class="col-span-1">
-                     <label for="startDate" class="block text-sm font-medium text-gray-300 mb-1">Start Date</label>
-                     <input type="date" id="startDate" class="dark-input block w-full rounded-md shadow-sm p-2.5">
+                     <label for="startDate" class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-1">Start Date</label>
+                     <input type="date" id="startDate" class="block w-full rounded-md shadow-sm p-2.5 bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
                  </div>
                  <div class="col-span-1">
-                     <label for="endDate" class="block text-sm font-medium text-gray-300 mb-1">End Date</label>
-                     <input type="date" id="endDate" class="dark-input block w-full rounded-md shadow-sm p-2.5">
-                 </div>
-             </div>
-             
-             <div class="mt-6 border-t border-gray-700 pt-4">
-                 <span class="block text-sm font-medium text-gray-300 mb-3">Indicators</span>
-                 <div class="flex flex-wrap gap-4">
-                     <label class="inline-flex items-center space-x-2 cursor-pointer bg-gray-700 px-3 py-2 rounded-lg hover:bg-gray-600 transition">
-                         <input type="checkbox" value="ma" class="indicator-checkbox form-checkbox text-indigo-500 rounded focus:ring-indigo-500 border-gray-500 bg-gray-800" checked>
-                         <span>Moving Averages</span>
-                     </label>
-                     <label class="inline-flex items-center space-x-2 cursor-pointer bg-gray-700 px-3 py-2 rounded-lg hover:bg-gray-600 transition">
-                         <input type="checkbox" value="volatility" class="indicator-checkbox form-checkbox text-indigo-500 rounded focus:ring-indigo-500 border-gray-500 bg-gray-800" checked>
-                         <span>Volatility</span>
-                     </label>
-                     <label class="inline-flex items-center space-x-2 cursor-pointer bg-gray-700 px-3 py-2 rounded-lg hover:bg-gray-600 transition">
-                         <input type="checkbox" value="volume" class="indicator-checkbox form-checkbox text-indigo-500 rounded focus:ring-indigo-500 border-gray-500 bg-gray-800">
-                         <span>Volume</span>
-                     </label>
-                     <label class="inline-flex items-center space-x-2 cursor-pointer bg-gray-700 px-3 py-2 rounded-lg hover:bg-gray-600 transition">
-                         <input type="checkbox" value="stochastic" class="indicator-checkbox form-checkbox text-indigo-500 rounded focus:ring-indigo-500 border-gray-500 bg-gray-800">
-                         <span>Stochastic</span>
-                     </label>
+                     <label for="endDate" class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-1">End Date</label>
+                     <input type="date" id="endDate" class="block w-full rounded-md shadow-sm p-2.5 bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
                  </div>
              </div>
 
-             <button id="fetchButton" class="mt-6 w-full flex justify-center items-center bg-indigo-600 text-white font-semibold py-3 px-4 rounded-lg hover:bg-indigo-700 active:bg-indigo-800 transition duration-150 ease-in-out shadow-lg hover:shadow-indigo-500/30">
+             <!-- Quick date-range presets -->
+             <div class="mt-4 flex flex-wrap items-center gap-2">
+                 <span class="text-xs font-medium text-gray-500 dark:text-gray-400 mr-1">Quick range:</span>
+                 <button data-range="1M"  class="range-btn text-xs px-3 py-1.5 rounded-md bg-gray-100 dark:bg-gray-700 hover:bg-indigo-100 dark:hover:bg-gray-600 border border-gray-200 dark:border-gray-600 transition">1M</button>
+                 <button data-range="3M"  class="range-btn text-xs px-3 py-1.5 rounded-md bg-gray-100 dark:bg-gray-700 hover:bg-indigo-100 dark:hover:bg-gray-600 border border-gray-200 dark:border-gray-600 transition">3M</button>
+                 <button data-range="6M"  class="range-btn text-xs px-3 py-1.5 rounded-md bg-gray-100 dark:bg-gray-700 hover:bg-indigo-100 dark:hover:bg-gray-600 border border-gray-200 dark:border-gray-600 transition">6M</button>
+                 <button data-range="YTD" class="range-btn text-xs px-3 py-1.5 rounded-md bg-gray-100 dark:bg-gray-700 hover:bg-indigo-100 dark:hover:bg-gray-600 border border-gray-200 dark:border-gray-600 transition">YTD</button>
+                 <button data-range="1Y"  class="range-btn text-xs px-3 py-1.5 rounded-md bg-gray-100 dark:bg-gray-700 hover:bg-indigo-100 dark:hover:bg-gray-600 border border-gray-200 dark:border-gray-600 transition">1Y</button>
+                 <button data-range="5Y"  class="range-btn text-xs px-3 py-1.5 rounded-md bg-gray-100 dark:bg-gray-700 hover:bg-indigo-100 dark:hover:bg-gray-600 border border-gray-200 dark:border-gray-600 transition">5Y</button>
+             </div>
+
+             <!-- Recent tickers -->
+             <div id="recentWrap" class="mt-3 hidden flex-wrap items-center gap-2">
+                 <span class="text-xs font-medium text-gray-500 dark:text-gray-400 mr-1">Recent:</span>
+                 <div id="recentTickers" class="flex flex-wrap gap-2"></div>
+             </div>
+
+             <!-- Indicators -->
+             <div class="mt-6 border-t border-gray-200 dark:border-gray-700 pt-4">
+                 <span class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-3">Indicators</span>
+                 <div class="flex flex-wrap gap-3" id="indicatorGroup">
+                     <!-- checkboxes injected by JS to keep markup DRY -->
+                 </div>
+             </div>
+
+             <button id="fetchButton" class="mt-6 w-full flex justify-center items-center bg-indigo-600 text-white font-semibold py-3 px-4 rounded-lg hover:bg-indigo-700 active:bg-indigo-800 transition duration-150 ease-in-out shadow-lg hover:shadow-indigo-500/30 disabled:opacity-60 disabled:cursor-not-allowed">
+                 <svg id="loading-spinner" class="animate-spin -ml-1 mr-3 h-5 w-5 text-white hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
                  <span id="button-text">Analyze Stock</span>
-                 <svg id="loading-spinner" class="animate-spin -ml-1 mr-3 h-5 w-5 text-white hidden" xmlns="http://www.w.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
              </button>
         </div>
 
         <!-- Status Notification -->
         <div id="status" class="mb-6 hidden rounded-lg p-4 text-center text-sm font-medium transition-all duration-300"></div>
 
+        <!-- Summary stat cards -->
+        <div id="statsContainer" class="hidden mb-8 max-w-6xl mx-auto animate-fade-in-up">
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+                <div class="bg-white dark:bg-gray-800 p-4 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
+                    <p class="text-gray-500 dark:text-gray-400 text-xs font-medium uppercase tracking-wider">Latest Price</p>
+                    <p id="stat-price" class="text-xl font-bold text-gray-900 dark:text-white mt-1">-</p>
+                </div>
+                <div class="bg-white dark:bg-gray-800 p-4 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
+                    <p class="text-gray-500 dark:text-gray-400 text-xs font-medium uppercase tracking-wider">Period Change</p>
+                    <p id="stat-change" class="text-xl font-bold mt-1">-</p>
+                </div>
+                <div class="bg-white dark:bg-gray-800 p-4 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
+                    <p class="text-gray-500 dark:text-gray-400 text-xs font-medium uppercase tracking-wider">Period High</p>
+                    <p id="stat-high" class="text-xl font-bold text-gray-900 dark:text-white mt-1">-</p>
+                </div>
+                <div class="bg-white dark:bg-gray-800 p-4 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
+                    <p class="text-gray-500 dark:text-gray-400 text-xs font-medium uppercase tracking-wider">Period Low</p>
+                    <p id="stat-low" class="text-xl font-bold text-gray-900 dark:text-white mt-1">-</p>
+                </div>
+                <div class="bg-white dark:bg-gray-800 p-4 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
+                    <p class="text-gray-500 dark:text-gray-400 text-xs font-medium uppercase tracking-wider">Avg Volume</p>
+                    <p id="stat-vol" class="text-xl font-bold text-gray-900 dark:text-white mt-1">-</p>
+                </div>
+                <div class="bg-white dark:bg-gray-800 p-4 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
+                    <p class="text-gray-500 dark:text-gray-400 text-xs font-medium uppercase tracking-wider">RSI (14)</p>
+                    <p id="stat-rsi" class="text-xl font-bold text-gray-900 dark:text-white mt-1">-</p>
+                </div>
+            </div>
+        </div>
+
         <!-- Ratios -->
-        <div id="ratiosContainer" class="hidden mb-8 animate-fade-in-up">
-            <h2 class="text-2xl font-bold mb-4 text-gray-100 flex items-center"><span class="w-1 h-8 bg-indigo-500 mr-3 rounded-full"></span>Key Financials</h2>
+        <div id="ratiosContainer" class="hidden mb-8 max-w-6xl mx-auto animate-fade-in-up">
+            <h2 class="text-2xl font-bold mb-4 text-gray-900 dark:text-gray-100 flex items-center"><span class="w-1 h-8 bg-indigo-500 mr-3 rounded-full"></span>Key Financials</h2>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                <div class="bg-gray-800 p-5 rounded-xl border border-gray-700"><p class="text-indigo-400 text-sm font-medium uppercase tracking-wider">Annual Earnings Per Share (EPS)</p><p id="eps-val" class="text-2xl font-bold text-white mt-1">-</p></div>
-                <div class="bg-gray-800 p-5 rounded-xl border border-gray-700"><p class="text-indigo-400 text-sm font-medium uppercase tracking-wider">Enterprise Value</p><p id="ev-val" class="text-2xl font-bold text-white mt-1">-</p></div>
-                <div class="bg-gray-800 p-5 rounded-xl border border-gray-700"><p class="text-indigo-400 text-sm font-medium uppercase tracking-wider">Current Ratio</p><p id="current-ratio" class="text-2xl font-bold text-white mt-1">-</p></div>
-                <div class="bg-gray-800 p-5 rounded-xl border border-gray-700"><p class="text-indigo-400 text-sm font-medium uppercase tracking-wider">Cash Ratio</p><p id="cash-ratio" class="text-2xl font-bold text-white mt-1">-</p></div>
-                <div class="bg-gray-800 p-5 rounded-xl border border-gray-700"><p class="text-indigo-400 text-sm font-medium uppercase tracking-wider">Debt/Equity</p><p id="debt-equity-ratio" class="text-2xl font-bold text-white mt-1">-</p></div>
-                <div class="bg-gray-800 p-5 rounded-xl border border-gray-700"><p class="text-indigo-400 text-sm font-medium uppercase tracking-wider">Debt/Assets</p><p id="debt-asset-ratio" class="text-2xl font-bold text-white mt-1">-</p></div>
+                <div class="bg-white dark:bg-gray-800 p-5 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm"><p class="text-indigo-500 dark:text-indigo-400 text-sm font-medium uppercase tracking-wider">Annual Earnings Per Share (EPS)</p><p id="eps-val" class="text-2xl font-bold text-gray-900 dark:text-white mt-1">-</p></div>
+                <div class="bg-white dark:bg-gray-800 p-5 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm"><p class="text-indigo-500 dark:text-indigo-400 text-sm font-medium uppercase tracking-wider">Enterprise Value</p><p id="ev-val" class="text-2xl font-bold text-gray-900 dark:text-white mt-1">-</p></div>
+                <div class="bg-white dark:bg-gray-800 p-5 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm"><p class="text-indigo-500 dark:text-indigo-400 text-sm font-medium uppercase tracking-wider">Current Ratio</p><p id="current-ratio" class="text-2xl font-bold text-gray-900 dark:text-white mt-1">-</p></div>
+                <div class="bg-white dark:bg-gray-800 p-5 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm"><p class="text-indigo-500 dark:text-indigo-400 text-sm font-medium uppercase tracking-wider">Cash Ratio</p><p id="cash-ratio" class="text-2xl font-bold text-gray-900 dark:text-white mt-1">-</p></div>
+                <div class="bg-white dark:bg-gray-800 p-5 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm"><p class="text-indigo-500 dark:text-indigo-400 text-sm font-medium uppercase tracking-wider">Debt/Equity</p><p id="debt-equity-ratio" class="text-2xl font-bold text-gray-900 dark:text-white mt-1">-</p></div>
+                <div class="bg-white dark:bg-gray-800 p-5 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm"><p class="text-indigo-500 dark:text-indigo-400 text-sm font-medium uppercase tracking-wider">Debt/Assets</p><p id="debt-asset-ratio" class="text-2xl font-bold text-gray-900 dark:text-white mt-1">-</p></div>
             </div>
         </div>
 
         <!-- Charts Grid -->
         <div id="chartsGrid" class="space-y-8 pb-10">
-            <!-- Price Chart -->
-            <div id="priceChartContainer" class="bg-gray-800 p-4 rounded-2xl shadow-xl border border-gray-700 hidden">
+            <!-- Price Chart (always visible after analysis) -->
+            <div id="priceChartContainer" class="bg-white dark:bg-gray-800 p-4 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 hidden">
                 <div class="flex justify-between items-center mb-4 px-2">
-                    <h3 class="text-xl font-bold text-gray-100">Price History</h3>
-                    <button id="download-price" class="text-xs bg-gray-700 hover:bg-gray-600 px-3 py-1.5 rounded transition text-gray-300">Download CSV</button>
+                    <h3 class="text-xl font-bold text-gray-900 dark:text-gray-100">Price History</h3>
+                    <button id="download-csv" class="text-xs bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 px-3 py-1.5 rounded transition text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-600">⬇ Download CSV</button>
                 </div>
                 <div class="chart-container"><canvas id="priceChart"></canvas></div>
             </div>
 
-            <!-- Other Charts -->
+            <!-- Secondary charts -->
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                <div id="volatilityChartContainer" class="bg-gray-800 p-4 rounded-2xl shadow-xl border border-gray-700 hidden">
-                    <div class="flex justify-between items-center mb-4 px-2"><h3 class="text-lg font-bold text-gray-100">Volatility (30D)</h3></div>
+                <div id="volatilityChartContainer" class="bg-white dark:bg-gray-800 p-4 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 hidden">
+                    <div class="flex justify-between items-center mb-4 px-2"><h3 class="text-lg font-bold text-gray-900 dark:text-gray-100">Volatility (30D, annualized)</h3></div>
                     <div class="chart-container" style="height: 35vh;"><canvas id="volatilityChart"></canvas></div>
                 </div>
-                <div id="volumeChartContainer" class="bg-gray-800 p-4 rounded-2xl shadow-xl border border-gray-700 hidden">
-                    <div class="flex justify-between items-center mb-4 px-2"><h3 class="text-lg font-bold text-gray-100">Volume</h3></div>
+                <div id="volumeChartContainer" class="bg-white dark:bg-gray-800 p-4 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 hidden">
+                    <div class="flex justify-between items-center mb-4 px-2"><h3 class="text-lg font-bold text-gray-900 dark:text-gray-100">Volume</h3></div>
                     <div class="chart-container" style="height: 35vh;"><canvas id="volumeChart"></canvas></div>
                 </div>
+                <div id="rsiChartContainer" class="bg-white dark:bg-gray-800 p-4 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 hidden">
+                    <div class="flex justify-between items-center mb-4 px-2"><h3 class="text-lg font-bold text-gray-900 dark:text-gray-100">RSI (14)</h3></div>
+                    <div class="chart-container" style="height: 35vh;"><canvas id="rsiChart"></canvas></div>
+                </div>
+                <div id="macdChartContainer" class="bg-white dark:bg-gray-800 p-4 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 hidden">
+                    <div class="flex justify-between items-center mb-4 px-2"><h3 class="text-lg font-bold text-gray-900 dark:text-gray-100">MACD (12,26,9)</h3></div>
+                    <div class="chart-container" style="height: 35vh;"><canvas id="macdChart"></canvas></div>
+                </div>
             </div>
-            
-            <div id="stochasticChartContainer" class="bg-gray-800 p-4 rounded-2xl shadow-xl border border-gray-700 hidden">
-                <div class="flex justify-between items-center mb-4 px-2"><h3 class="text-lg font-bold text-gray-100">Stochastic Oscillator</h3></div>
+
+            <div id="stochasticChartContainer" class="bg-white dark:bg-gray-800 p-4 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 hidden">
+                <div class="flex justify-between items-center mb-4 px-2"><h3 class="text-lg font-bold text-gray-900 dark:text-gray-100">Stochastic Oscillator</h3></div>
                 <div class="chart-container" style="height: 35vh;"><canvas id="stochasticChart"></canvas></div>
             </div>
         </div>
     </div>
 
+    <footer class="text-center text-xs text-gray-400 dark:text-gray-600 py-6">
+        MarketVision · Data via Alpha Vantage · For educational use only — not financial advice.
+    </footer>
+
     <script>
-        // --- Init & Config ---
-        const today = new Date();
-        const lastYear = new Date();
-        lastYear.setFullYear(today.getFullYear() - 1);
+        // ============================================================
+        //  Config & Constants
+        // ============================================================
+        const API_KEY = 'ETY2VR4E0LVL44FK';
+        const CURRENCY_SYMBOLS = { USD: '$', EUR: '€', GBP: '£' };
+        const RECENT_KEY = 'mv_recent_tickers';
+        const THEME_KEY = 'mv_theme';
 
-        // Calculate 20 years ago for the limit
-        const twentyYearsAgo = new Date();
-        twentyYearsAgo.setFullYear(today.getFullYear() - 20);
-        
-        // Helper to format YYYY-MM-DD
+        // Indicator definitions — single source of truth (fixes duplicated markup)
+        const INDICATORS = [
+            { value: 'ma',         label: 'Moving Averages', checked: true,  tip: 'SMA 50 & 200' },
+            { value: 'ema',        label: 'EMA (20)',        checked: false, tip: 'Exponential moving average' },
+            { value: 'bollinger',  label: 'Bollinger Bands', checked: false, tip: '20-period, ±2σ' },
+            { value: 'volatility', label: 'Volatility',      checked: true,  tip: '30-day annualized' },
+            { value: 'volume',     label: 'Volume',          checked: false, tip: 'Shares traded' },
+            { value: 'rsi',        label: 'RSI',             checked: false, tip: 'Relative Strength Index (14)' },
+            { value: 'macd',       label: 'MACD',            checked: false, tip: 'Moving Avg Convergence Divergence' },
+            { value: 'stochastic', label: 'Stochastic',      checked: false, tip: '%K / %D oscillator' },
+        ];
+
+        // Render indicator checkboxes
+        document.getElementById('indicatorGroup').innerHTML = INDICATORS.map(i => `
+            <label title="${i.tip}" class="inline-flex items-center space-x-2 cursor-pointer bg-gray-100 dark:bg-gray-700 px-3 py-2 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition select-none">
+                <input type="checkbox" value="${i.value}" class="indicator-checkbox form-checkbox text-indigo-500 rounded focus:ring-indigo-500 border-gray-400 dark:border-gray-500 bg-white dark:bg-gray-800" ${i.checked ? 'checked' : ''}>
+                <span>${i.label}</span>
+            </label>`).join('');
+
+        // ============================================================
+        //  Date setup
+        // ============================================================
         const formatDate = (d) => d.toISOString().split('T')[0];
-
         const startInput = document.getElementById('startDate');
         const endInput = document.getElementById('endDate');
 
-        // Set default values
+        const today = new Date();
+        const lastYear = new Date(); lastYear.setFullYear(today.getFullYear() - 1);
+        const twentyYearsAgo = new Date(); twentyYearsAgo.setFullYear(today.getFullYear() - 20);
+
         endInput.value = formatDate(today);
         startInput.value = formatDate(lastYear);
+        const maxStr = formatDate(today), minStr = formatDate(twentyYearsAgo);
+        startInput.max = maxStr; startInput.min = minStr;
+        endInput.max = maxStr; endInput.min = minStr;
 
-        // Set min/max attributes
-        const maxStr = formatDate(today);
-        const minStr = formatDate(twentyYearsAgo);
-
-        startInput.max = maxStr;
-        startInput.min = minStr;
-        endInput.max = maxStr;
-        endInput.min = minStr;
-
+        // ============================================================
+        //  Element references
+        // ============================================================
         const elements = {
             btn: document.getElementById('fetchButton'),
             btnText: document.getElementById('button-text'),
             spinner: document.getElementById('loading-spinner'),
             ticker: document.getElementById('ticker'),
             currency: document.getElementById('currency'),
-            start: document.getElementById('startDate'),
-            end: document.getElementById('endDate'),
+            start: startInput,
+            end: endInput,
             status: document.getElementById('status'),
+            stats: document.getElementById('statsContainer'),
             ratios: document.getElementById('ratiosContainer'),
             charts: {
                 price: document.getElementById('priceChartContainer'),
                 volatility: document.getElementById('volatilityChartContainer'),
                 volume: document.getElementById('volumeChartContainer'),
+                rsi: document.getElementById('rsiChartContainer'),
+                macd: document.getElementById('macdChartContainer'),
                 stochastic: document.getElementById('stochasticChartContainer')
             }
         };
 
-        const API_KEY = 'ETY2VR4E0LVL44FK';
         let chartInstances = {};
-        let chartDataStore = {};
+        let csvStore = [];
 
-        // --- Mock Data Generator (Fallback) ---
-        function generateMockData(ticker, startDateStr, endDateStr) {
+        // ============================================================
+        //  Theme handling
+        // ============================================================
+        (function initTheme() {
+            const saved = localStorage.getItem(THEME_KEY);
+            if (saved === 'light') document.documentElement.classList.remove('dark');
+            else document.documentElement.classList.add('dark');
+        })();
+        document.getElementById('themeToggle').addEventListener('click', () => {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+            // Re-theme any existing charts
+            Object.values(chartInstances).forEach(c => { if (c) { applyChartTheme(c); c.update(); } });
+        });
+
+        // ============================================================
+        //  Recent tickers (localStorage)
+        // ============================================================
+        function getRecent() {
+            try { return JSON.parse(localStorage.getItem(RECENT_KEY)) || []; } catch { return []; }
+        }
+        function addRecent(t) {
+            let list = getRecent().filter(x => x !== t);
+            list.unshift(t);
+            list = list.slice(0, 6);
+            localStorage.setItem(RECENT_KEY, JSON.stringify(list));
+            renderRecent();
+        }
+        function renderRecent() {
+            const list = getRecent();
+            const wrap = document.getElementById('recentWrap');
+            const box = document.getElementById('recentTickers');
+            if (!list.length) { wrap.classList.add('hidden'); return; }
+            wrap.classList.remove('hidden'); wrap.classList.add('flex');
+            box.innerHTML = list.map(t => `<button class="recent-chip text-xs font-mono px-2.5 py-1 rounded-md bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-200 dark:hover:bg-indigo-500/40 transition">${t}</button>`).join('');
+            box.querySelectorAll('.recent-chip').forEach(b => b.addEventListener('click', () => {
+                elements.ticker.value = b.textContent; runAnalysis();
+            }));
+        }
+        renderRecent();
+
+        // ============================================================
+        //  Preset date ranges
+        // ============================================================
+        document.querySelectorAll('.range-btn').forEach(btn => btn.addEventListener('click', () => {
+            const r = btn.dataset.range;
+            const end = new Date();
+            let start = new Date();
+            if (r === '1M') start.setMonth(end.getMonth() - 1);
+            else if (r === '3M') start.setMonth(end.getMonth() - 3);
+            else if (r === '6M') start.setMonth(end.getMonth() - 6);
+            else if (r === 'YTD') start = new Date(end.getFullYear(), 0, 1);
+            else if (r === '1Y') start.setFullYear(end.getFullYear() - 1);
+            else if (r === '5Y') start.setFullYear(end.getFullYear() - 5);
+            elements.start.value = formatDate(start);
+            elements.end.value = formatDate(end);
+        }));
+
+        // ============================================================
+        //  Mock Data Generator (fallback when API unavailable)
+        //  Generates ~300 extra days of history so long MAs are valid.
+        // ============================================================
+        function generateMockData(startDateStr, endDateStr) {
             const data = [];
-            const start = new Date(startDateStr);
+            const gen = new Date(startDateStr);
+            gen.setDate(gen.getDate() - 300); // warm-up period for indicators
             const end = new Date(endDateStr);
-            let currentPrice = 150 + Math.random() * 50;
-            
-            for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+            let price = 150 + Math.random() * 50;
+            for (let d = new Date(gen); d <= end; d.setDate(d.getDate() + 1)) {
                 if (d.getDay() === 0 || d.getDay() === 6) continue;
-                
-                const change = (Math.random() - 0.5) * 5;
-                currentPrice += change;
-                const high = currentPrice + Math.random() * 2;
-                const low = currentPrice - Math.random() * 2;
-                const volume = Math.floor(Math.random() * 1000000) + 500000;
-                
+                price += (Math.random() - 0.5) * 5;
+                if (price < 5) price = 5;
                 data.push({
                     date: d.toISOString().split('T')[0],
-                    close: parseFloat(currentPrice.toFixed(2)),
-                    high: parseFloat(high.toFixed(2)),
-                    low: parseFloat(low.toFixed(2)),
-                    volume: volume
+                    close: +price.toFixed(2),
+                    high: +(price + Math.random() * 2).toFixed(2),
+                    low: +(price - Math.random() * 2).toFixed(2),
+                    volume: Math.floor(Math.random() * 1000000) + 500000
                 });
             }
             return data;
         }
 
-        // --- Mathematical Indicators ---
+        // ============================================================
+        //  Indicator math (computed on FULL series, then sliced)
+        // ============================================================
         function calculateSMA(data, window) {
-            return data.map((val, index, arr) => {
-                if (index < window - 1) return null;
-                const slice = arr.slice(index - window + 1, index + 1);
-                return slice.reduce((a, b) => a + b, 0) / window;
+            return data.map((_, i, arr) => {
+                if (i < window - 1) return null;
+                let sum = 0;
+                for (let j = i - window + 1; j <= i; j++) sum += arr[j];
+                return sum / window;
             });
         }
 
-        function calculateVolatility(data, window) {
-            const returns = [];
-            for(let i=1; i<data.length; i++) returns.push((data[i] - data[i-1])/data[i-1]);
-            
-            const volatility = [];
-            for(let i=0; i<returns.length; i++) {
-                if(i < window - 1) { volatility.push(null); continue; }
-                const slice = returns.slice(i - window + 1, i + 1);
-                const mean = slice.reduce((a,b)=>a+b,0)/window;
-                const variance = slice.reduce((a,b)=>a + Math.pow(b-mean, 2), 0)/window;
-                volatility.push(Math.sqrt(variance) * Math.sqrt(252));
+        // Generic EMA that tolerates leading nulls (used for price & MACD signal)
+        function calculateEMA(values, window) {
+            const out = new Array(values.length).fill(null);
+            const k = 2 / (window + 1);
+            let prev = null, count = 0, sum = 0;
+            for (let i = 0; i < values.length; i++) {
+                const v = values[i];
+                if (v === null || v === undefined) continue;
+                if (prev === null) {
+                    count++; sum += v;
+                    if (count === window) { prev = sum / window; out[i] = prev; }
+                    continue;
+                }
+                prev = v * k + prev * (1 - k);
+                out[i] = prev;
             }
-            return [null, ...volatility];
+            return out;
+        }
+
+        function calculateVolatility(data, window) {
+            const returns = [null];
+            for (let i = 1; i < data.length; i++) returns.push((data[i] - data[i - 1]) / data[i - 1]);
+            const vol = new Array(data.length).fill(null);
+            for (let i = window; i < data.length; i++) {
+                const slice = returns.slice(i - window + 1, i + 1);
+                const mean = slice.reduce((a, b) => a + b, 0) / window;
+                const variance = slice.reduce((a, b) => a + (b - mean) ** 2, 0) / window;
+                vol[i] = Math.sqrt(variance) * Math.sqrt(252);
+            }
+            return vol;
+        }
+
+        function calculateRSI(data, window = 14) {
+            const rsi = new Array(data.length).fill(null);
+            if (data.length <= window) return rsi;
+            let gain = 0, loss = 0;
+            for (let i = 1; i <= window; i++) {
+                const ch = data[i] - data[i - 1];
+                if (ch >= 0) gain += ch; else loss -= ch;
+            }
+            let avgGain = gain / window, avgLoss = loss / window;
+            rsi[window] = avgLoss === 0 ? 100 : 100 - 100 / (1 + avgGain / avgLoss);
+            for (let i = window + 1; i < data.length; i++) {
+                const ch = data[i] - data[i - 1];
+                avgGain = (avgGain * (window - 1) + (ch > 0 ? ch : 0)) / window;
+                avgLoss = (avgLoss * (window - 1) + (ch < 0 ? -ch : 0)) / window;
+                rsi[i] = avgLoss === 0 ? 100 : 100 - 100 / (1 + avgGain / avgLoss);
+            }
+            return rsi;
+        }
+
+        function calculateMACD(data, fast = 12, slow = 26, signal = 9) {
+            const emaFast = calculateEMA(data, fast);
+            const emaSlow = calculateEMA(data, slow);
+            const macd = data.map((_, i) =>
+                (emaFast[i] !== null && emaSlow[i] !== null) ? emaFast[i] - emaSlow[i] : null);
+            const signalLine = calculateEMA(macd, signal);
+            const hist = macd.map((v, i) => (v !== null && signalLine[i] !== null) ? v - signalLine[i] : null);
+            return { macd, signal: signalLine, hist };
+        }
+
+        function calculateBollinger(data, window = 20, mult = 2) {
+            const upper = new Array(data.length).fill(null);
+            const lower = new Array(data.length).fill(null);
+            const mid = calculateSMA(data, window);
+            for (let i = window - 1; i < data.length; i++) {
+                const slice = data.slice(i - window + 1, i + 1);
+                const m = mid[i];
+                const variance = slice.reduce((a, b) => a + (b - m) ** 2, 0) / window;
+                const sd = Math.sqrt(variance);
+                upper[i] = m + mult * sd;
+                lower[i] = m - mult * sd;
+            }
+            return { upper, mid, lower };
         }
 
         function calculateStochastic(data, kPeriod = 14, dPeriod = 3) {
-            const kArr = [], dArr = [];
-            for (let i = 0; i < data.length; i++) {
-                if (i < kPeriod - 1) { kArr.push(null); dArr.push(null); continue; }
+            const kArr = new Array(data.length).fill(null);
+            const dArr = new Array(data.length).fill(null);
+            for (let i = kPeriod - 1; i < data.length; i++) {
                 const window = data.slice(i - kPeriod + 1, i + 1);
                 const low = Math.min(...window.map(x => x.low));
                 const high = Math.max(...window.map(x => x.high));
-                const k = (high - low) === 0 ? 50 : 100 * ((data[i].close - low) / (high - low));
-                kArr.push(k);
+                kArr[i] = (high - low) === 0 ? 50 : 100 * ((data[i].close - low) / (high - low));
             }
-            for(let i=0; i<kArr.length; i++) {
-                if(i < kPeriod + dPeriod - 2) { dArr.push(null); continue; }
+            for (let i = kPeriod + dPeriod - 2; i < data.length; i++) {
                 const slice = kArr.slice(i - dPeriod + 1, i + 1);
-                dArr.push(slice.reduce((a,b)=>a+b,0)/dPeriod);
+                if (slice.some(v => v === null)) continue;
+                dArr[i] = slice.reduce((a, b) => a + b, 0) / dPeriod;
             }
             return { k: kArr, d: dArr };
         }
 
-        // --- Formatters ---
-        function formatLargeNumber(num, currencySymbol) {
-            if (!num && num !== 0) return '-';
-            let suffix = "";
-            let val = num;
-            
-            if (val >= 1.0e+12) { val = val / 1.0e+12; suffix = "T"; }
-            else if (val >= 1.0e+9) { val = val / 1.0e+9; suffix = "B"; }
-            else if (val >= 1.0e+6) { val = val / 1.0e+6; suffix = "M"; }
-            
-            return currencySymbol + val.toFixed(2) + suffix;
+        // ============================================================
+        //  Formatters
+        // ============================================================
+        function formatLargeNumber(num, symbol) {
+            if (num === null || num === undefined || isNaN(num)) return '-';
+            let val = Math.abs(num), suffix = '';
+            if (val >= 1e12) { val /= 1e12; suffix = 'T'; }
+            else if (val >= 1e9) { val /= 1e9; suffix = 'B'; }
+            else if (val >= 1e6) { val /= 1e6; suffix = 'M'; }
+            else if (val >= 1e3) { val /= 1e3; suffix = 'K'; }
+            return (num < 0 ? '-' : '') + symbol + val.toFixed(2) + suffix;
         }
 
-        // --- Main Logic ---
+        // ============================================================
+        //  Status helper
+        // ============================================================
+        function showStatus(html, type = 'info') {
+            const styles = {
+                info:    'bg-indigo-100 dark:bg-indigo-900/30 text-indigo-800 dark:text-indigo-200 border border-indigo-300 dark:border-indigo-700/50',
+                warn:    'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-200 border border-yellow-300 dark:border-yellow-700/50',
+                error:   'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-200 border border-red-300 dark:border-red-700/50',
+                success: 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-200 border border-green-300 dark:border-green-700/50'
+            };
+            elements.status.className = `mb-6 p-4 rounded-lg text-center text-sm font-medium block ${styles[type]}`;
+            elements.status.innerHTML = html;
+        }
+
+        // ============================================================
+        //  Main analysis flow
+        // ============================================================
         async function runAnalysis() {
-            // UI State: Loading
+            const ticker = elements.ticker.value.toUpperCase().trim();
+            if (!ticker) { showStatus('Please enter a ticker symbol.', 'error'); return; }
+            if (elements.start.value > elements.end.value) {
+                showStatus('Start date must be before end date.', 'error'); return;
+            }
+
+            // UI: loading state
             elements.btn.disabled = true;
-            elements.btnText.classList.add('hidden');
+            elements.btnText.textContent = 'Analyzing…';
             elements.spinner.classList.remove('hidden');
-            elements.status.className = 'mb-6 hidden'; 
+            elements.status.className = 'mb-6 hidden';
             Object.values(elements.charts).forEach(el => el.classList.add('hidden'));
             elements.ratios.classList.add('hidden');
+            elements.stats.classList.add('hidden');
 
-            const ticker = elements.ticker.value.toUpperCase().trim();
             const start = elements.start.value;
             const end = elements.end.value;
             const currency = elements.currency.value;
+            const symbol = CURRENCY_SYMBOLS[currency] || '$';
             const indicators = [...document.querySelectorAll('.indicator-checkbox:checked')].map(cb => cb.value);
-            
-            let currencySymbol = currency === 'EUR' ? '€' : '$';
-            let exchangeRate = 1.0;
 
-            let stockData = [];
+            let exchangeRate = 1.0;
+            let fullData = [];
             let isMock = false;
 
             try {
-                // 0. Fetch Exchange Rate if EUR (Robust fallback)
-                if (currency === 'EUR') {
+                // 0. Exchange rate for non-USD
+                if (currency !== 'USD') {
                     try {
-                        let rateRes = await fetch(`https://www.alphavantage.co/query?function=CURRENCY_EXCHANGE_RATE&from_currency=USD&to_currency=EUR&apikey=${API_KEY}`);
-                        let rateJson = await rateRes.json();
-                        if (rateJson['Realtime Currency Exchange Rate']) {
-                            exchangeRate = parseFloat(rateJson['Realtime Currency Exchange Rate']['5. Exchange Rate']);
-                        } else {
-                            console.warn("Rate limit on Currency API. Using fallback.");
-                            exchangeRate = 0.95; // Fallback approx rate
-                        }
-                    } catch (e) {
-                        exchangeRate = 0.95; // Fallback on network error
-                    }
+                        const rateRes = await fetch(`https://www.alphavantage.co/query?function=CURRENCY_EXCHANGE_RATE&from_currency=USD&to_currency=${currency}&apikey=${API_KEY}`);
+                        const rateJson = await rateRes.json();
+                        const rate = rateJson['Realtime Currency Exchange Rate'];
+                        exchangeRate = rate ? parseFloat(rate['5. Exchange Rate']) : (currency === 'EUR' ? 0.95 : 0.80);
+                    } catch { exchangeRate = currency === 'EUR' ? 0.95 : 0.80; }
                 }
 
-                // 1. Fetch Price Data
-                let url = `https://www.alphavantage.co/query?function=TIME_SERIES_DAILY&symbol=${ticker}&outputsize=compact&apikey=${API_KEY}`;
-                let res = await fetch(url);
-                let json = await res.json();
+                // 1. Price data — FULL history so long MAs (SMA200) are valid
+                const url = `https://www.alphavantage.co/query?function=TIME_SERIES_DAILY&symbol=${ticker}&outputsize=full&apikey=${API_KEY}`;
+                const res = await fetch(url);
+                const json = await res.json();
 
-                if (json["Note"] || json["Information"] || json["Error Message"] || !json["Time Series (Daily)"]) {
-                    const msg = json["Note"] || json["Information"] || json["Error Message"] || "Invalid structure";
-                    throw new Error(`API Issue: ${msg}`);
+                if (json['Note'] || json['Information'] || json['Error Message'] || !json['Time Series (Daily)']) {
+                    const msg = json['Note'] || json['Information'] || json['Error Message'] || 'Invalid response structure';
+                    throw new Error(typeof msg === 'string' ? msg : 'Unknown API error');
                 }
 
-                stockData = Object.entries(json["Time Series (Daily)"])
+                fullData = Object.entries(json['Time Series (Daily)'])
                     .map(([date, v]) => ({
                         date,
-                        // Apply exchange rate immediately
-                        close: parseFloat(v["4. close"]) * exchangeRate,
-                        high: parseFloat(v["2. high"]) * exchangeRate,
-                        low: parseFloat(v["3. low"]) * exchangeRate,
-                        volume: parseInt(v["5. volume"])
+                        close: parseFloat(v['4. close']) * exchangeRate,
+                        high: parseFloat(v['2. high']) * exchangeRate,
+                        low: parseFloat(v['3. low']) * exchangeRate,
+                        volume: parseInt(v['5. volume'])
                     }))
-                    .filter(d => d.date >= start && d.date <= end)
-                    .sort((a,b) => new Date(a.date) - new Date(b.date));
+                    .sort((a, b) => a.date < b.date ? -1 : 1);
 
-                if(stockData.length === 0) throw new Error("No data in date range");
+                if (!fullData.length) throw new Error('No time-series data returned');
+                if (!fullData.some(d => d.date >= start && d.date <= end)) {
+                    throw new Error('No data in the selected date range');
+                }
 
-                // 2. Fetch Fundamentals & Overview (Sequential to respect rate limits)
+                // 2. Fundamentals (sequential, rate-limit friendly)
                 try {
-                    // Slight delay for free tier
-                    await new Promise(r => setTimeout(r, 1000));
-                    
-                    // Fetch Overview (EPS, Market Cap)
-                    let overviewRes = await fetch(`https://www.alphavantage.co/query?function=OVERVIEW&symbol=${ticker}&apikey=${API_KEY}`);
-                    let overviewJson = await overviewRes.json();
+                    await new Promise(r => setTimeout(r, 800));
+                    const overviewRes = await fetch(`https://www.alphavantage.co/query?function=OVERVIEW&symbol=${ticker}&apikey=${API_KEY}`);
+                    const overviewJson = await overviewRes.json();
+                    await new Promise(r => setTimeout(r, 800));
+                    const balRes = await fetch(`https://www.alphavantage.co/query?function=BALANCE_SHEET&symbol=${ticker}&apikey=${API_KEY}`);
+                    const balJson = await balRes.json();
+                    updateFinancials(overviewJson, balJson, exchangeRate, symbol);
+                } catch (e) { console.warn('Fundamentals failed', e); }
 
-                    await new Promise(r => setTimeout(r, 1000));
-
-                    // Fetch Balance Sheet (Debt, Cash)
-                    let balRes = await fetch(`https://www.alphavantage.co/query?function=BALANCE_SHEET&symbol=${ticker}&apikey=${API_KEY}`);
-                    let balJson = await balRes.json();
-
-                    updateFinancials(overviewJson, balJson, exchangeRate, currencySymbol);
-
-                } catch(e) { console.warn("Fundamentals failed", e); }
+                showStatus(`<span class="font-bold">✓ Live data</span> for <span class="font-mono">${ticker}</span> loaded from Alpha Vantage.`, 'success');
 
             } catch (err) {
-                // FALLBACK TO MOCK
-                console.warn("Switching to Mock Data:", err.message);
+                // Fallback: mock simulation
+                console.warn('Switching to mock data:', err.message);
                 isMock = true;
-                stockData = generateMockData(ticker, start, end).map(d => ({
+                fullData = generateMockData(start, end).map(d => ({
                     ...d,
                     close: d.close * exchangeRate,
                     high: d.high * exchangeRate,
                     low: d.low * exchangeRate
                 }));
-                
-                elements.status.innerHTML = `<span class="font-bold">⚠️ Simulation Mode:</span> ${err.message.substring(0, 100)}... Data is generated for demonstration.`;
-                elements.status.className = "mb-6 p-4 rounded-lg bg-yellow-900/30 text-yellow-200 border border-yellow-700/50 block";
-                
-                // Mock Financials
+                showStatus(`<span class="font-bold">⚠️ Simulation Mode:</span> ${String(err.message).substring(0, 120)}. Showing generated demo data.`, 'warn');
                 updateFinancials(
-                    { EPS: (Math.random()*10).toFixed(2), MarketCapitalization: 150000000000 }, 
+                    { EPS: (Math.random() * 10).toFixed(2), MarketCapitalization: 150000000000 },
                     { quarterlyReports: [{ totalCurrentAssets: 200, totalCurrentLiabilities: 100, cashAndCashEquivalentsAtCarryingValue: 50, totalLiabilities: 500, totalAssets: 1000, totalShareholderEquity: 500, shortTermDebt: 50, longTermDebt: 200 }] },
-                    exchangeRate, currencySymbol
+                    exchangeRate, symbol
                 );
             }
 
-            // Calculations & Rendering
-            const labels = stockData.map(d => d.date);
-            const prices = stockData.map(d => d.close);
-            
-            const processedData = {
-                prices: prices,
-                sma50: indicators.includes('ma') ? calculateSMA(prices, 50) : [],
-                sma200: indicators.includes('ma') ? calculateSMA(prices, 200) : [],
-                volatility: indicators.includes('volatility') ? calculateVolatility(prices, 30) : [],
-                volume: indicators.includes('volume') ? stockData.map(d => d.volume) : [],
-                stochastic: indicators.includes('stochastic') ? calculateStochastic(stockData) : {k:[], d:[]}
+            // ---- Compute indicators on FULL series, then slice to display window ----
+            const closes = fullData.map(d => d.close);
+            const ind = {
+                sma50: calculateSMA(closes, 50),
+                sma200: calculateSMA(closes, 200),
+                ema20: calculateEMA(closes, 20),
+                volatility: calculateVolatility(closes, 30),
+                rsi: calculateRSI(closes, 14),
+                macd: calculateMACD(closes),
+                bollinger: calculateBollinger(closes, 20, 2),
+                stochastic: calculateStochastic(fullData, 14, 3)
             };
-            
-            chartDataStore.price = stockData.map((d, i) => ({ 
-                Date: d.date, [`Close (${currencySymbol})`]: d.close.toFixed(2), 
-                [`SMA50 (${currencySymbol})`]: processedData.sma50[i] ? processedData.sma50[i].toFixed(2) : '', 
-                [`SMA200 (${currencySymbol})`]: processedData.sma200[i] ? processedData.sma200[i].toFixed(2) : '' 
-            }));
 
-            drawCharts(labels, processedData, indicators, ticker, currencySymbol);
-            if(indicators.includes('ma')) elements.charts.price.classList.remove('hidden');
-            if(indicators.includes('volatility')) elements.charts.volatility.classList.remove('hidden');
-            if(indicators.includes('volume')) elements.charts.volume.classList.remove('hidden');
-            if(indicators.includes('stochastic')) elements.charts.stochastic.classList.remove('hidden');
+            // Display window indices
+            const inRange = fullData.map(d => d.date >= start && d.date <= end);
+            const pick = (arr) => arr.filter((_, i) => inRange[i]);
+
+            const view = fullData.filter((_, i) => inRange[i]);
+            const labels = view.map(d => d.date);
+            const D = {
+                prices: view.map(d => d.close),
+                highs: view.map(d => d.high),
+                lows: view.map(d => d.low),
+                volume: view.map(d => d.volume),
+                sma50: pick(ind.sma50),
+                sma200: pick(ind.sma200),
+                ema20: pick(ind.ema20),
+                volatility: pick(ind.volatility),
+                rsi: pick(ind.rsi),
+                macd: pick(ind.macd.macd),
+                macdSignal: pick(ind.macd.signal),
+                macdHist: pick(ind.macd.hist),
+                bbUpper: pick(ind.bollinger.upper),
+                bbLower: pick(ind.bollinger.lower),
+                bbMid: pick(ind.bollinger.mid),
+                stochK: pick(ind.stochastic.k),
+                stochD: pick(ind.stochastic.d)
+            };
+
+            renderStats(D, symbol);
+            buildCsv(labels, D, symbol);
+            drawCharts(labels, D, indicators, symbol);
+
+            // Price chart ALWAYS shown; overlays depend on indicator toggles
+            elements.charts.price.classList.remove('hidden');
+            if (indicators.includes('volatility')) elements.charts.volatility.classList.remove('hidden');
+            if (indicators.includes('volume')) elements.charts.volume.classList.remove('hidden');
+            if (indicators.includes('rsi')) elements.charts.rsi.classList.remove('hidden');
+            if (indicators.includes('macd')) elements.charts.macd.classList.remove('hidden');
+            if (indicators.includes('stochastic')) elements.charts.stochastic.classList.remove('hidden');
             elements.ratios.classList.remove('hidden');
+            elements.stats.classList.remove('hidden');
 
+            if (!isMock) addRecent(ticker);
+
+            // Reset button
             elements.btn.disabled = false;
-            elements.btnText.classList.remove('hidden');
+            elements.btnText.textContent = 'Analyze Stock';
             elements.spinner.classList.add('hidden');
         }
 
+        // ============================================================
+        //  Summary stats
+        // ============================================================
+        function renderStats(D, symbol) {
+            const prices = D.prices;
+            const first = prices[0], last = prices[prices.length - 1];
+            const change = last - first;
+            const pct = first ? (change / first) * 100 : 0;
+            const up = change >= 0;
+
+            document.getElementById('stat-price').textContent = symbol + last.toFixed(2);
+            const changeEl = document.getElementById('stat-change');
+            changeEl.textContent = `${up ? '▲' : '▼'} ${symbol}${Math.abs(change).toFixed(2)} (${pct.toFixed(2)}%)`;
+            changeEl.className = `text-xl font-bold mt-1 ${up ? 'text-green-500' : 'text-red-500'}`;
+
+            document.getElementById('stat-high').textContent = symbol + Math.max(...D.highs).toFixed(2);
+            document.getElementById('stat-low').textContent = symbol + Math.min(...D.lows).toFixed(2);
+            const avgVol = D.volume.reduce((a, b) => a + b, 0) / (D.volume.length || 1);
+            document.getElementById('stat-vol').textContent = formatLargeNumber(avgVol, '');
+            const lastRsi = [...D.rsi].reverse().find(v => v !== null);
+            document.getElementById('stat-rsi').textContent = lastRsi != null ? lastRsi.toFixed(1) : '-';
+        }
+
+        // ============================================================
+        //  Financials
+        // ============================================================
         function updateFinancials(overview, balanceSheet, rate, symbol) {
             const report = balanceSheet?.quarterlyReports?.[0] || {};
             const getVal = (k) => parseFloat(report[k] || 0);
             const getOverviewVal = (k) => parseFloat(overview?.[k] || 0);
 
-            // Basic Ratios (Currency Independent)
             const curAssets = getVal('totalCurrentAssets');
             const curLiab = getVal('totalCurrentLiabilities');
-            
-            document.getElementById('current-ratio').innerText = curLiab ? (curAssets / curLiab).toFixed(2) : '-';
-            document.getElementById('cash-ratio').innerText = curLiab ? (getVal('cashAndCashEquivalentsAtCarryingValue') / curLiab).toFixed(2) : '-';
-            document.getElementById('debt-equity-ratio').innerText = getVal('totalShareholderEquity') ? (getVal('totalLiabilities') / getVal('totalShareholderEquity')).toFixed(2) : '-';
-            document.getElementById('debt-asset-ratio').innerText = getVal('totalAssets') ? (getVal('totalLiabilities') / getVal('totalAssets')).toFixed(2) : '-';
+            document.getElementById('current-ratio').textContent = curLiab ? (curAssets / curLiab).toFixed(2) : '-';
+            document.getElementById('cash-ratio').textContent = curLiab ? (getVal('cashAndCashEquivalentsAtCarryingValue') / curLiab).toFixed(2) : '-';
+            document.getElementById('debt-equity-ratio').textContent = getVal('totalShareholderEquity') ? (getVal('totalLiabilities') / getVal('totalShareholderEquity')).toFixed(2) : '-';
+            document.getElementById('debt-asset-ratio').textContent = getVal('totalAssets') ? (getVal('totalLiabilities') / getVal('totalAssets')).toFixed(2) : '-';
 
-            // Stats with Currency Conversion
             const eps = getOverviewVal('EPS');
-            document.getElementById('eps-val').innerText = eps ? symbol + (eps * rate).toFixed(2) : '-';
+            document.getElementById('eps-val').textContent = eps ? symbol + (eps * rate).toFixed(2) : '-';
 
-            // Enterprise Value
             const mktCap = getOverviewVal('MarketCapitalization');
             const cash = getVal('cashAndCashEquivalentsAtCarryingValue');
-            const debt = getVal('shortTermDebt') + getVal('longTermDebt') || getVal('currentDebt') + getVal('longTermDebt') || getVal('totalLiabilities');
+            const debt = (getVal('shortTermDebt') + getVal('longTermDebt')) || (getVal('currentDebt') + getVal('longTermDebt')) || getVal('totalLiabilities');
+            document.getElementById('ev-val').textContent = mktCap ? formatLargeNumber((mktCap + debt - cash) * rate, symbol) : '-';
+        }
 
-            if (mktCap) {
-                const evUSD = mktCap + debt - cash;
-                const evConverted = evUSD * rate;
-                document.getElementById('ev-val').innerText = formatLargeNumber(evConverted, symbol);
-            } else {
-                document.getElementById('ev-val').innerText = '-';
+        // ============================================================
+        //  Chart theming & drawing
+        // ============================================================
+        function themeColors() {
+            const dark = document.documentElement.classList.contains('dark');
+            return {
+                grid: dark ? '#374151' : '#e5e7eb',
+                text: dark ? '#9ca3af' : '#4b5563',
+                legend: dark ? '#e5e7eb' : '#374151'
+            };
+        }
+
+        function applyChartTheme(chart) {
+            const c = themeColors();
+            chart.options.plugins.legend.labels.color = c.legend;
+            for (const axis of Object.values(chart.options.scales)) {
+                if (axis.grid) axis.grid.color = c.grid;
+                if (axis.ticks) axis.ticks.color = c.text;
             }
         }
 
-        function drawCharts(labels, data, activeIndicators, ticker, currencySymbol) {
-            Chart.defaults.color = '#9ca3af';
+        function drawCharts(labels, data, activeIndicators, symbol) {
+            const c = themeColors();
+            Chart.defaults.color = c.text;
             Chart.defaults.font.family = 'Inter';
-            
-            const commonOpts = {
+
+            const commonOpts = () => ({
                 responsive: true,
                 maintainAspectRatio: false,
                 interaction: { mode: 'index', intersect: false },
-                plugins: { legend: { labels: { color: '#e5e7eb' } } },
+                plugins: { legend: { labels: { color: c.legend } } },
                 scales: {
-                    x: { grid: { color: '#374151' }, ticks: { maxRotation: 0, autoSkip: true } },
-                    y: { grid: { color: '#374151' } }
+                    x: { grid: { color: c.grid }, ticks: { color: c.text, maxRotation: 0, autoSkip: true, maxTicksLimit: 12 } },
+                    y: { grid: { color: c.grid }, ticks: { color: c.text } }
                 }
-            };
+            });
 
-            const refreshChart = (id, type, datasets, scalesY) => {
+            const refreshChart = (id, type, datasets, scalesY = {}) => {
                 if (chartInstances[id]) chartInstances[id].destroy();
                 const ctx = document.getElementById(id).getContext('2d');
-                chartInstances[id] = new Chart(ctx, {
-                    type: type,
-                    data: { labels, datasets },
-                    options: { ...commonOpts, scales: { ...commonOpts.scales, y: { ...commonOpts.scales.y, ...scalesY } } }
-                });
+                const opts = commonOpts();
+                opts.scales.y = { ...opts.scales.y, ...scalesY };
+                chartInstances[id] = new Chart(ctx, { type, data: { labels, datasets }, options: opts });
             };
 
+            // --- Price chart (always) ---
+            const priceDatasets = [
+                { label: `Close (${symbol})`, data: data.prices, borderColor: '#6366f1', backgroundColor: 'rgba(99,102,241,0.08)', borderWidth: 2, pointRadius: 0, tension: 0.1, fill: true, order: 5 }
+            ];
             if (activeIndicators.includes('ma')) {
-                refreshChart('priceChart', 'line', [
-                    { label: `Close Price (${currencySymbol})`, data: data.prices, borderColor: '#6366f1', borderWidth: 2, pointRadius: 0, tension: 0.1 },
-                    { label: 'SMA 50', data: data.sma50, borderColor: '#f59e0b', borderWidth: 1, borderDash: [5,5], pointRadius: 0 },
-                    { label: 'SMA 200', data: data.sma200, borderColor: '#ef4444', borderWidth: 1, borderDash: [5,5], pointRadius: 0 }
-                ], { title: { display: true, text: `Price (${currencySymbol})` } });
+                priceDatasets.push({ label: 'SMA 50', data: data.sma50, borderColor: '#f59e0b', borderWidth: 1.5, borderDash: [5, 5], pointRadius: 0, order: 4 });
+                priceDatasets.push({ label: 'SMA 200', data: data.sma200, borderColor: '#ef4444', borderWidth: 1.5, borderDash: [5, 5], pointRadius: 0, order: 3 });
             }
+            if (activeIndicators.includes('ema')) {
+                priceDatasets.push({ label: 'EMA 20', data: data.ema20, borderColor: '#22d3ee', borderWidth: 1.5, pointRadius: 0, order: 2 });
+            }
+            if (activeIndicators.includes('bollinger')) {
+                priceDatasets.push({ label: 'BB Upper', data: data.bbUpper, borderColor: 'rgba(168,85,247,0.6)', borderWidth: 1, pointRadius: 0, order: 6 });
+                priceDatasets.push({ label: 'BB Lower', data: data.bbLower, borderColor: 'rgba(168,85,247,0.6)', borderWidth: 1, pointRadius: 0, fill: '-1', backgroundColor: 'rgba(168,85,247,0.08)', order: 6 });
+            }
+            refreshChart('priceChart', 'line', priceDatasets, { title: { display: true, text: `Price (${symbol})`, color: c.text } });
 
             if (activeIndicators.includes('volatility')) {
                 refreshChart('volatilityChart', 'line', [
-                    { label: 'Annualized Volatility', data: data.volatility, borderColor: '#a78bfa', backgroundColor: 'rgba(167, 139, 250, 0.1)', fill: true, pointRadius: 0 }
-                ], { title: { display: true, text: 'Volatility' } });
+                    { label: 'Annualized Volatility', data: data.volatility, borderColor: '#a78bfa', backgroundColor: 'rgba(167,139,250,0.15)', fill: true, pointRadius: 0, tension: 0.1 }
+                ]);
             }
-
             if (activeIndicators.includes('volume')) {
                 refreshChart('volumeChart', 'bar', [
                     { label: 'Volume', data: data.volume, backgroundColor: '#10b981' }
-                ], { title: { display: true, text: 'Shares Traded' } });
+                ]);
             }
-
+            if (activeIndicators.includes('rsi')) {
+                refreshChart('rsiChart', 'line', [
+                    { label: 'RSI', data: data.rsi, borderColor: '#eab308', borderWidth: 1.5, pointRadius: 0 },
+                    { label: 'Overbought (70)', data: labels.map(() => 70), borderColor: 'rgba(239,68,68,0.5)', borderWidth: 1, borderDash: [4, 4], pointRadius: 0 },
+                    { label: 'Oversold (30)', data: labels.map(() => 30), borderColor: 'rgba(34,197,94,0.5)', borderWidth: 1, borderDash: [4, 4], pointRadius: 0 }
+                ], { min: 0, max: 100 });
+            }
+            if (activeIndicators.includes('macd')) {
+                refreshChart('macdChart', 'bar', [
+                    { type: 'bar', label: 'Histogram', data: data.macdHist, backgroundColor: data.macdHist.map(v => (v ?? 0) >= 0 ? 'rgba(16,185,129,0.6)' : 'rgba(239,68,68,0.6)'), order: 3 },
+                    { type: 'line', label: 'MACD', data: data.macd, borderColor: '#6366f1', borderWidth: 1.5, pointRadius: 0, order: 1 },
+                    { type: 'line', label: 'Signal', data: data.macdSignal, borderColor: '#f59e0b', borderWidth: 1.5, pointRadius: 0, order: 2 }
+                ]);
+            }
             if (activeIndicators.includes('stochastic')) {
                 refreshChart('stochasticChart', 'line', [
-                    { label: '%K', data: data.stochastic.k, borderColor: '#34d399', borderWidth: 1.5, pointRadius: 0 },
-                    { label: '%D', data: data.stochastic.d, borderColor: '#f87171', borderWidth: 1.5, borderDash: [3,3], pointRadius: 0 }
+                    { label: '%K', data: data.stochK, borderColor: '#34d399', borderWidth: 1.5, pointRadius: 0 },
+                    { label: '%D', data: data.stochD, borderColor: '#f87171', borderWidth: 1.5, borderDash: [3, 3], pointRadius: 0 }
                 ], { min: 0, max: 100 });
             }
         }
 
-        document.getElementById('download-price').addEventListener('click', () => {
-            if(!chartDataStore.price) return;
-            const headers = Object.keys(chartDataStore.price[0]).join(',');
-            const rows = chartDataStore.price.map(obj => Object.values(obj).join(',')).join('\n');
+        // ============================================================
+        //  CSV export (full display range + all indicators)
+        // ============================================================
+        function buildCsv(labels, D, symbol) {
+            csvStore = labels.map((date, i) => ({
+                Date: date,
+                Close: D.prices[i]?.toFixed(4) ?? '',
+                High: D.highs[i]?.toFixed(4) ?? '',
+                Low: D.lows[i]?.toFixed(4) ?? '',
+                Volume: D.volume[i] ?? '',
+                SMA50: D.sma50[i]?.toFixed(4) ?? '',
+                SMA200: D.sma200[i]?.toFixed(4) ?? '',
+                EMA20: D.ema20[i]?.toFixed(4) ?? '',
+                BB_Upper: D.bbUpper[i]?.toFixed(4) ?? '',
+                BB_Lower: D.bbLower[i]?.toFixed(4) ?? '',
+                Volatility: D.volatility[i]?.toFixed(4) ?? '',
+                RSI: D.rsi[i]?.toFixed(2) ?? '',
+                MACD: D.macd[i]?.toFixed(4) ?? '',
+                MACD_Signal: D.macdSignal[i]?.toFixed(4) ?? '',
+                Stoch_K: D.stochK[i]?.toFixed(2) ?? '',
+                Stoch_D: D.stochD[i]?.toFixed(2) ?? ''
+            }));
+        }
+
+        document.getElementById('download-csv').addEventListener('click', () => {
+            if (!csvStore.length) return;
+            const headers = Object.keys(csvStore[0]).join(',');
+            const rows = csvStore.map(o => Object.values(o).join(',')).join('\n');
             const blob = new Blob([headers + '\n' + rows], { type: 'text/csv' });
-            const url = window.URL.createObjectURL(blob);
             const a = document.createElement('a');
-            a.href = url;
-            a.download = `${elements.ticker.value}_data.csv`;
+            a.href = URL.createObjectURL(blob);
+            a.download = `${elements.ticker.value.toUpperCase().trim() || 'stock'}_marketvision.csv`;
             a.click();
+            URL.revokeObjectURL(a.href);
         });
 
+        // ============================================================
+        //  Events
+        // ============================================================
         elements.btn.addEventListener('click', runAnalysis);
-        elements.ticker.addEventListener('keypress', (e) => { if(e.key === 'Enter') runAnalysis(); });
+        elements.ticker.addEventListener('keypress', (e) => { if (e.key === 'Enter') runAnalysis(); });
     </script>
 </body>
 </html>
