@@ -1,45 +1,101 @@
-import yfinance as yf
-import pandas as pd
+"""
+MarketVision — command-line stock analysis companion.
+
+Fetches historical prices from Yahoo Finance and plots price with moving
+averages, annualized volatility, and RSI. Optionally exports the enriched
+data to CSV.
+
+Usage:
+    python stock.py                         # defaults to AAPL, last ~5 years
+    python stock.py MSFT
+    python stock.py TSLA --start 2021-01-01 --end 2024-01-01 --csv out.csv
+"""
+
+import argparse
+import sys
+
 import matplotlib.pyplot as plt
+import pandas as pd
+import yfinance as yf
 
-# --- 1. Fetch Data ---
-ticker_symbol = 'AAPL'
-start_date = '2020-01-01'
-end_date = '2025-09-30' # Use a recent date for end_date
 
-# Fetch the data from Yahoo Finance
-stock_data = yf.download(ticker_symbol, start=start_date, end=end_date)
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Fetch and chart a stock's history.")
+    parser.add_argument("ticker", nargs="?", default="AAPL", help="Ticker symbol (default: AAPL)")
+    parser.add_argument("--start", default="2020-01-01", help="Start date YYYY-MM-DD")
+    parser.add_argument("--end", default=None, help="End date YYYY-MM-DD (default: today)")
+    parser.add_argument("--csv", default=None, help="Optional path to save enriched data as CSV")
+    return parser.parse_args()
 
-# --- 2. Calculate Indicators ---
 
-# Simple Moving Averages
-stock_data['SMA50'] = stock_data['Close'].rolling(window=50).mean()
-stock_data['SMA200'] = stock_data['Close'].rolling(window=200).mean()
+def calculate_rsi(close: pd.Series, window: int = 14) -> pd.Series:
+    """Wilder's RSI."""
+    delta = close.diff()
+    gain = delta.clip(lower=0)
+    loss = -delta.clip(upper=0)
+    avg_gain = gain.ewm(alpha=1 / window, min_periods=window, adjust=False).mean()
+    avg_loss = loss.ewm(alpha=1 / window, min_periods=window, adjust=False).mean()
+    rs = avg_gain / avg_loss
+    return 100 - (100 / (1 + rs))
 
-# Volatility
-stock_data['Daily_Return'] = stock_data['Close'].pct_change()
-# Annualized volatility over a 30-day rolling window
-stock_data['Volatility'] = stock_data['Daily_Return'].rolling(window=30).std() * (252**0.5)
 
-# --- 3. Visualize Price and Moving Averages ---
-plt.style.use('seaborn-v0_8-whitegrid') # Use a nice style for the plot
-plt.figure(figsize=(14, 7))
+def fetch_data(ticker: str, start: str, end: str | None) -> pd.DataFrame:
+    data = yf.download(ticker, start=start, end=end, auto_adjust=True, progress=False)
+    if data.empty:
+        sys.exit(f"No data returned for '{ticker}'. Check the symbol and date range.")
+    # Recent yfinance versions return MultiIndex columns even for a single ticker.
+    if isinstance(data.columns, pd.MultiIndex):
+        data.columns = data.columns.get_level_values(0)
+    return data
 
-plt.plot(stock_data['Close'], label='Close Price', alpha=0.8)
-plt.plot(stock_data['SMA50'], label='50-Day SMA', linestyle='--')
-plt.plot(stock_data['SMA200'], label='200-Day SMA', linestyle='--')
 
-plt.title(f'{ticker_symbol} Stock Price with Moving Averages', fontsize=16)
-plt.xlabel('Date', fontsize=12)
-plt.ylabel('Price (USD)', fontsize=12)
-plt.legend()
-plt.show()
+def main() -> None:
+    args = parse_args()
+    ticker = args.ticker.upper()
 
-# --- 4. Visualize Volatility ---
-plt.figure(figsize=(14, 7))
-plt.plot(stock_data['Volatility'], label='30-Day Rolling Volatility', color='purple')
-plt.title(f'{ticker_symbol} Annualized Volatility', fontsize=16)
-plt.xlabel('Date', fontsize=12)
-plt.ylabel('Volatility', fontsize=12)
-plt.legend()
-plt.show()
+    data = fetch_data(ticker, args.start, args.end)
+
+    # --- Indicators ---
+    close = data["Close"]
+    data["SMA50"] = close.rolling(window=50).mean()
+    data["SMA200"] = close.rolling(window=200).mean()
+    data["Daily_Return"] = close.pct_change()
+    data["Volatility"] = data["Daily_Return"].rolling(window=30).std() * (252 ** 0.5)
+    data["RSI"] = calculate_rsi(close)
+
+    if args.csv:
+        data.to_csv(args.csv)
+        print(f"Saved enriched data to {args.csv}")
+
+    # --- Plot: price + moving averages ---
+    plt.style.use("seaborn-v0_8-whitegrid")
+
+    fig, (ax1, ax2, ax3) = plt.subplots(
+        3, 1, figsize=(14, 12), sharex=True, gridspec_kw={"height_ratios": [3, 1, 1]}
+    )
+
+    ax1.plot(close, label="Close Price", alpha=0.8)
+    ax1.plot(data["SMA50"], label="50-Day SMA", linestyle="--")
+    ax1.plot(data["SMA200"], label="200-Day SMA", linestyle="--")
+    ax1.set_title(f"{ticker} Price with Moving Averages", fontsize=16)
+    ax1.set_ylabel("Price (USD)")
+    ax1.legend()
+
+    ax2.plot(data["Volatility"], label="30-Day Annualized Volatility", color="purple")
+    ax2.set_ylabel("Volatility")
+    ax2.legend()
+
+    ax3.plot(data["RSI"], label="RSI (14)", color="teal")
+    ax3.axhline(70, color="red", linestyle="--", linewidth=0.8, alpha=0.6)
+    ax3.axhline(30, color="green", linestyle="--", linewidth=0.8, alpha=0.6)
+    ax3.set_ylabel("RSI")
+    ax3.set_ylim(0, 100)
+    ax3.set_xlabel("Date")
+    ax3.legend()
+
+    plt.tight_layout()
+    plt.show()
+
+
+if __name__ == "__main__":
+    main()
